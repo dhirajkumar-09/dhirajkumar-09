@@ -102,16 +102,40 @@ Clean Python solutions documenting my DSA journey.
 
 <div align="center">
 
-<img height="195" src="https://github-readme-stats.vercel.app/api?username=dhirajkumar-09&show_icons=true&hide_title=true&count_private=true&border_radius=12&bg_color=faf8f4&border_color=e4ded2&icon_color=e8553d&text_color=14130f&ring_color=ff7a59&cache_seconds=14400" alt="GitHub Stats"/>
-<img height="195" src="https://github-readme-stats.vercel.app/api/top-langs/?username=dhirajkumar-09&layout=compact&langs_count=6&border_radius=12&bg_color=faf8f4&border_color=e4ded2&title_color=c2410c&text_color=14130f&cache_seconds=14400" alt="Top Languages"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api?username=dhirajkumar-09&show_icons=true&hide_title=true&count_private=true&border_radius=12&bg_color=181513&border_color=362d28&icon_color=ff7a59&text_color=faf8f4&ring_color=ff7a59&cache_seconds=14400"/>
+  <source media="(prefers-color-scheme: light)" srcset="https://github-readme-stats.vercel.app/api?username=dhirajkumar-09&show_icons=true&hide_title=true&count_private=true&border_radius=12&bg_color=faf8f4&border_color=e4ded2&icon_color=e8553d&text_color=14130f&ring_color=ff7a59&cache_seconds=14400"/>
+  <img height="195" src="https://github-readme-stats.vercel.app/api?username=dhirajkumar-09&show_icons=true&hide_title=true&count_private=true&border_radius=12&bg_color=faf8f4&border_color=e4ded2&icon_color=e8553d&text_color=14130f&ring_color=ff7a59&cache_seconds=14400" alt="GitHub Stats"/>
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=dhirajkumar-09&layout=compact&langs_count=6&border_radius=12&bg_color=181513&border_color=362d28&title_color=ff8a6b&text_color=faf8f4&cache_seconds=14400"/>
+  <source media="(prefers-color-scheme: light)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=dhirajkumar-09&layout=compact&langs_count=6&border_radius=12&bg_color=faf8f4&border_color=e4ded2&title_color=c2410c&text_color=14130f&cache_seconds=14400"/>
+  <img height="195" src="https://github-readme-stats.vercel.app/api/top-langs/?username=dhirajkumar-09&layout=compact&langs_count=6&border_radius=12&bg_color=faf8f4&border_color=e4ded2&title_color=c2410c&text_color=14130f&cache_seconds=14400" alt="Top Languages"/>
+</picture>
 
-<img src="https://streak-stats.demolab.com/?user=dhirajkumar-09&theme=default&hide_border=true&background=FAF8F4&ring=FF7A59&fire=E8553D&currStreakLabel=C2410C&sideLabels=14130F&currStreakNum=14130F&sideNums=14130F&dates=57534A" alt="GitHub Streak"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com/?user=dhirajkumar-09&theme=dark&border=362D28&border_radius=12&background=181513&ring=FF7A59&fire=FF7A59&currStreakLabel=FF8A6B&sideLabels=FAF8F4&currStreakNum=FAF8F4&sideNums=FAF8F4&dates=B8AFA4"/>
+  <source media="(prefers-color-scheme: light)" srcset="https://streak-stats.demolab.com/?user=dhirajkumar-09&theme=default&border=E4DED2&border_radius=12&background=FAF8F4&ring=FF7A59&fire=E8553D&currStreakLabel=C2410C&sideLabels=14130F&currStreakNum=14130F&sideNums=14130F&dates=57534A"/>
+  <img src="https://streak-stats.demolab.com/?user=dhirajkumar-09&theme=default&border=E4DED2&border_radius=12&background=FAF8F4&ring=FF7A59&fire=E8553D&currStreakLabel=C2410C&sideLabels=14130F&currStreakNum=14130F&sideNums=14130F&dates=57534A" alt="GitHub Streak"/>
+</picture>
 
-![LeetCode Stats](https://leetcard.jacoblin.cool/dhirajku0023?theme=light&font=Inter&ext=heatmap)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://leetcard.jacoblin.cool/dhirajku0023?theme=dark&colors=181513,362d28,faf8f4,b8afa4,ff7a59,ff7a59,fbbf24,f87171&font=Inter&ext=heatmap&border=1&radius=12"/>
+  <source media="(prefers-color-scheme: light)" srcset="https://leetcard.jacoblin.cool/dhirajku0023?theme=light&colors=faf8f4,e4ded2,14130f,57534a,ff7a59,e8553d,f59e0b,b91c1c&font=Inter&ext=heatmap&border=1&radius=12"/>
+  <img src="https://leetcard.jacoblin.cool/dhirajku0023?theme=light&colors=faf8f4,e4ded2,14130f,57534a,ff7a59,e8553d,f59e0b,b91c1c&font=Inter&ext=heatmap&border=1&radius=12" alt="LeetCode Stats"/>
+</picture>
 
-<img width="100%" src="https://github-readme-activity-graph.ashutosh-dwivedi0710.workers.dev/graph?username=dhirajkumar-09&bg_color=FAF8F4&color=C2410C&line=FF7A59&point=14130F&area=true&area_color=FFD9C9&hide_border=true&title_color=C2410C" alt="Contribution Graph"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-activity-graph.ashutosh-dwivedi0710.workers.dev/graph?username=dhirajkumar-09&bg_color=181513&border_color=362D28&color=FF9B80&line=FF7A59&point=FAF8F4&area=true&area_color=FF7A59&title_color=FF8A6B&radius=12"/>
+  <source media="(prefers-color-scheme: light)" srcset="https://github-readme-activity-graph.ashutosh-dwivedi0710.workers.dev/graph?username=dhirajkumar-09&bg_color=FAF8F4&border_color=E4DED2&color=C2410C&line=FF7A59&point=14130F&area=true&area_color=FFD9C9&title_color=C2410C&radius=12"/>
+  <img width="100%" src="https://github-readme-activity-graph.ashutosh-dwivedi0710.workers.dev/graph?username=dhirajkumar-09&bg_color=FAF8F4&border_color=E4DED2&color=C2410C&line=FF7A59&point=14130F&area=true&area_color=FFD9C9&title_color=C2410C&radius=12" alt="Contribution Graph"/>
+</picture>
 
-<img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/output/snake-coral.svg" alt="Contribution snake"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/output/snake-coral-dark.svg"/>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/output/snake-coral.svg"/>
+  <img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/output/snake-coral.svg" alt="Contribution snake"/>
+</picture>
 
 </div>
 

@@ -17,6 +17,7 @@ jobs:
           outputs: |
             dist/snake-gold.svg?color_snake=#d9b45c&color_dots=#1a1206,#3d2e0f,#5c4a1f,#8a6d24,#d9b45c
             dist/snake-coral.svg?color_snake=#14130f&color_dots=#ede7db,#ffd9c9,#ffb299,#ff7a59,#e8553d
+            dist/snake-coral-dark.svg?color_snake=#faf8f4&color_dots=#21262d,#5c271b,#963b23,#d1522e,#ff7a59
       - uses: crazy-max/ghaction-github-pages@v5
         with:
           target_branch: output
