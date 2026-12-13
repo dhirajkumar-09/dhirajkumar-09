@@ -1,230 +1,132 @@
-<!-- ═══════════════════════ BANNER ═══════════════════════ -->
-<img width="100%" src="https://capsule-render.vercel.app/api?type=venom&color=0:000000,40:1a1206,75:5c4a1f,100:d9b45c&height=300&section=header&text=DHIRAJ%20KUMAR&fontSize=80&fontColor=f2efe9&animation=fadeIn&fontAlignY=38&desc=CSE%20(IoT)%20%C2%B7%20Software%20Developer%20%C2%B7%20AI%20Enthusiast%20%C2%B7%20Problem%20Solver&descSize=18&descAlignY=60&descColor=d9b45c" />
+<div align="center">
+  <img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/coral-header.svg" alt="Dhiraj Kumar - animated intro" />
+</div>
 
-<!-- ═══════════════════════ TYPING INTRO ═══════════════════════ -->
 <div align="center">
   <a href="https://github.com/dhirajkumar-09">
-    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=22&duration=2800&pause=900&color=D9B45C&center=true&vCenter=true&width=820&height=50&lines=%3E+Solving+DSA+problems+consistently;%3E+Building+full-stack+%26+AI-powered+products;%3E+Learning+Java%2C+C%2B%2B%2C+Python+%26+AI;%3E+Turning+ideas+into+real-world+software" alt="Typing SVG" />
+    <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=22&duration=2800&pause=900&color=FF6A45&center=true&vCenter=true&width=820&height=45&lines=Solving+DSA+problems+consistently;Building+full-stack+%26+AI-powered+products;Learning+Java%2C+C%2B%2B%2C+Python+%26+AI;Turning+ideas+into+real-world+software" alt="Typing SVG" />
   </a>
+  <br/><br/>
+  <a href="https://www.linkedin.com/in/dhiraj-kumar-01b185350"><img src="https://img.shields.io/badge/LinkedIn-14130F?style=for-the-badge&logo=linkedin&logoColor=FF7A59"/></a>
+  <a href="https://leetcode.com/u/dhirajku0023/"><img src="https://img.shields.io/badge/LeetCode-14130F?style=for-the-badge&logo=leetcode&logoColor=FF7A59"/></a>
+  <a href="https://dhiraj-portfolio-steel.vercel.app/"><img src="https://img.shields.io/badge/Portfolio-14130F?style=for-the-badge&logo=googlechrome&logoColor=FF7A59"/></a>
+  <a href="mailto:dhidna9090@gmail.com"><img src="https://img.shields.io/badge/Gmail-14130F?style=for-the-badge&logo=gmail&logoColor=FF7A59"/></a>
+  <img src="https://komarev.com/ghpvc/?username=dhirajkumar-09&color=ff7a59&style=for-the-badge&label=PROFILE+VIEWS&labelColor=14130f"/>
 </div>
 
-<br/>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:ff7a59,100:ffd9c9&height=3" />
 
-<!-- ═══════════════════════ SOCIAL BADGES ═══════════════════════ -->
-<div align="center">
-  <a href="https://www.linkedin.com/in/dhiraj-kumar-01b185350" target="_blank"><img src="https://img.shields.io/badge/LinkedIn-000000?style=for-the-badge&logo=linkedin&logoColor=D9B45C" alt="LinkedIn"/></a>
-  <a href="https://leetcode.com/u/dhirajku0023/" target="_blank"><img src="https://img.shields.io/badge/LeetCode-000000?style=for-the-badge&logo=leetcode&logoColor=D9B45C" alt="LeetCode"/></a>
-  <a href="https://dhiraj-portfolio-steel.vercel.app/" target="_blank"><img src="https://img.shields.io/badge/Portfolio-000000?style=for-the-badge&logo=googlechrome&logoColor=D9B45C" alt="Portfolio"/></a>
-  <a href="mailto:dhidna9090@gmail.com" target="_blank"><img src="https://img.shields.io/badge/Gmail-000000?style=for-the-badge&logo=gmail&logoColor=D9B45C" alt="Gmail"/></a>
-  <img src="https://komarev.com/ghpvc/?username=dhirajkumar-09&color=d9b45c&style=for-the-badge&label=PROFILE+VIEWS&labelColor=000000" alt="Profile Views"/>
-</div>
-
-<br/>
-
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:000000,50:5c4a1f,100:d9b45c&height=3" />
-
-<!-- ═══════════════════════ ABOUT ═══════════════════════ -->
-## ⚡ About Me
-
-> *"I learn by building. Shipping real projects beats watching tutorials."*
-
-I'm a **2nd-year CSE (IoT) student** who loves problem-solving, software development and Artificial Intelligence. Right now I'm sharpening my DSA fundamentals, exploring AI, and becoming a stronger engineer one commit at a time.
+## About
 
 <table width="100%">
 <tr>
 <td width="50%" valign="top">
 
-```java
-public class Dhiraj {
+### Learning by building
+Second-year **CSE (IoT)** student shipping real projects instead of watching tutorials. DSA on LeetCode every day, exploring AI, and growing into a stronger engineer.
 
-    String role   = "CSE (IoT) Student";
-    String focus  = "DSA · Full-Stack · AI";
-    String[] learning = {
-        "Java", "C++", "Python", "AI"
-    };
-
-    String goal   = "SDE @ top product company";
-    String dream  = "Build my own startup";
-    String mantra = "Consistency > Intensity";
-
-    boolean openToCollab = true;
-}
-```
+### Goal
+SDE at a top product company, then a startup of my own. **Consistency over intensity.**
 
 </td>
 <td width="50%" valign="top">
 
-### 🎯 Right Now
-
-| | |
+| Right now | |
 |---|---|
-| 🧠 **Practising** | DSA on LeetCode, daily |
-| 🤖 **Exploring** | AI-powered products |
-| 🏗 **Building** | EduForge & Stadium Command Centre |
-| 🌱 **Learning** | Java, C++, Python |
-| 💬 **Ask me about** | DSA · Python · Git/GitHub · AI |
+| Practising | DSA on LeetCode, daily |
+| Exploring | AI-powered products |
+| Building | EduForge, Stadium Command Centre |
+| Learning | Java, C++, Python |
+| Ask me about | DSA, Python, Git/GitHub, AI |
 
 </td>
 </tr>
 </table>
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:000000,50:5c4a1f,100:d9b45c&height=3" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:ff7a59,100:ffd9c9&height=3" />
 
-<!-- ═══════════════════════ TECH STACK ═══════════════════════ -->
-## 🛠 Tech Stack
+## Stack
 
-<table width="100%">
-<tr>
-<td width="18%" valign="middle"><b>Languages</b></td>
-<td width="82%">
-<img src="https://img.shields.io/badge/Java-000000?style=for-the-badge&logo=openjdk&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/Python-000000?style=for-the-badge&logo=python&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/C++-000000?style=for-the-badge&logo=cplusplus&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/JavaScript-000000?style=for-the-badge&logo=javascript&logoColor=d9b45c"/>
-</td>
-</tr>
-<tr>
-<td valign="middle"><b>Frontend</b></td>
-<td>
-<img src="https://img.shields.io/badge/HTML5-000000?style=for-the-badge&logo=html5&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/CSS3-000000?style=for-the-badge&logo=css3&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/React-000000?style=for-the-badge&logo=react&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/Tailwind%20CSS-000000?style=for-the-badge&logo=tailwindcss&logoColor=d9b45c"/>
-</td>
-</tr>
-<tr>
-<td valign="middle"><b>Backend / DB</b></td>
-<td>
-<img src="https://img.shields.io/badge/Firebase-000000?style=for-the-badge&logo=firebase&logoColor=d9b45c"/>
-</td>
-</tr>
-<tr>
-<td valign="middle"><b>AI</b></td>
-<td>
-<img src="https://img.shields.io/badge/Python-000000?style=for-the-badge&logo=python&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/Artificial%20Intelligence-000000?style=for-the-badge&logo=openai&logoColor=d9b45c"/>
-</td>
-</tr>
-<tr>
-<td valign="middle"><b>Tools</b></td>
-<td>
-<img src="https://img.shields.io/badge/Git-000000?style=for-the-badge&logo=git&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/GitHub-000000?style=for-the-badge&logo=github&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/VS%20Code-000000?style=for-the-badge&logo=visualstudiocode&logoColor=d9b45c"/>
-</td>
-</tr>
-</table>
+<p>
+<img src="https://img.shields.io/badge/Java-14130F?style=for-the-badge&logo=openjdk&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/Python-14130F?style=for-the-badge&logo=python&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/C++-14130F?style=for-the-badge&logo=cplusplus&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/JavaScript-14130F?style=for-the-badge&logo=javascript&logoColor=FF7A59"/>
+<img src="https://img.shields.io/badge/HTML5-14130F?style=for-the-badge&logo=html5&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/CSS3-14130F?style=for-the-badge&logo=css3&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/React-14130F?style=for-the-badge&logo=react&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/Tailwind-14130F?style=for-the-badge&logo=tailwindcss&logoColor=FF7A59"/>
+<img src="https://img.shields.io/badge/Firebase-14130F?style=for-the-badge&logo=firebase&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/AI-14130F?style=for-the-badge&logo=openai&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/Git-14130F?style=for-the-badge&logo=git&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/GitHub-14130F?style=for-the-badge&logo=github&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/VS%20Code-14130F?style=for-the-badge&logo=visualstudiocode&logoColor=FF7A59"/>
+</p>
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:000000,50:5c4a1f,100:d9b45c&height=3" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:ff7a59,100:ffd9c9&height=3" />
 
-<!-- ═══════════════════════ PROJECTS ═══════════════════════ -->
-## 🚀 Featured Projects
+## Featured projects
 
 <table width="100%">
 <tr>
 <td width="50%" valign="top">
 
-### 🎓 EduForge
-AI-powered learning platform with smart roadmaps, mock tests, progress analytics and productivity tools.
+### EduForge
+AI-powered learning platform: smart roadmaps, mock tests, progress analytics and productivity tools.
 
-<img src="https://img.shields.io/badge/React-000000?style=flat-square&logo=react&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/Firebase-000000?style=flat-square&logo=firebase&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/AI-000000?style=flat-square&logo=openai&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/STATUS-IN%20PROGRESS-d9b45c?style=flat-square&labelColor=000000"/>
+<img src="https://img.shields.io/badge/React-14130F?style=flat-square&logo=react&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/Firebase-14130F?style=flat-square&logo=firebase&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/AI-14130F?style=flat-square&logo=openai&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/IN%20PROGRESS-FF7A59?style=flat-square&labelColor=14130F"/>
 
 </td>
 <td width="50%" valign="top">
 
-### 🏟 Stadium Command Centre
-Real-time stadium monitoring dashboard built for smart, large-scale event management.
+### Stadium Command Centre
+Real-time stadium monitoring dashboard for smart, large-scale event management.
 
-<img src="https://img.shields.io/badge/React-000000?style=flat-square&logo=react&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/Tailwind-000000?style=flat-square&logo=tailwindcss&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/Firebase-000000?style=flat-square&logo=firebase&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/STATUS-IN%20PROGRESS-d9b45c?style=flat-square&labelColor=000000"/>
+<img src="https://img.shields.io/badge/React-14130F?style=flat-square&logo=react&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/Tailwind-14130F?style=flat-square&logo=tailwindcss&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/Firebase-14130F?style=flat-square&logo=firebase&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/IN%20PROGRESS-FF7A59?style=flat-square&labelColor=14130F"/>
 
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top">
+<td valign="top">
 
-### 🌐 My Portfolio
-A responsive personal portfolio showcasing my projects, skills and achievements.
+### Portfolio
+Responsive personal site showcasing my projects, skills and achievements.
 
-<img src="https://img.shields.io/badge/HTML-000000?style=flat-square&logo=html5&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/CSS-000000?style=flat-square&logo=css3&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/JavaScript-000000?style=flat-square&logo=javascript&logoColor=d9b45c"/>
-<a href="https://dhiraj-portfolio-steel.vercel.app/"><img src="https://img.shields.io/badge/LIVE%20DEMO-d9b45c?style=flat-square&logo=vercel&logoColor=000000&labelColor=000000"/></a>
+<img src="https://img.shields.io/badge/HTML-14130F?style=flat-square&logo=html5&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/CSS-14130F?style=flat-square&logo=css3&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/JavaScript-14130F?style=flat-square&logo=javascript&logoColor=FF7A59"/> <a href="https://dhiraj-portfolio-steel.vercel.app/"><img src="https://img.shields.io/badge/LIVE%20DEMO-FF7A59?style=flat-square&logo=vercel&logoColor=14130F&labelColor=14130F"/></a>
 
 </td>
-<td width="50%" valign="top">
+<td valign="top">
 
-### 🧠 LeetCode Solutions
-Documenting my LeetCode journey with clean Python solutions as I sharpen my problem-solving skills.
+### LeetCode Solutions
+Clean Python solutions documenting my DSA journey.
 
-<img src="https://img.shields.io/badge/Python-000000?style=flat-square&logo=python&logoColor=d9b45c"/>
-<img src="https://img.shields.io/badge/DSA-000000?style=flat-square&logo=leetcode&logoColor=d9b45c"/>
-<a href="https://leetcode.com/u/dhirajku0023/"><img src="https://img.shields.io/badge/VIEW%20PROFILE-d9b45c?style=flat-square&logo=leetcode&logoColor=000000&labelColor=000000"/></a>
+<img src="https://img.shields.io/badge/Python-14130F?style=flat-square&logo=python&logoColor=FF7A59"/> <img src="https://img.shields.io/badge/DSA-14130F?style=flat-square&logo=leetcode&logoColor=FF7A59"/> <a href="https://leetcode.com/u/dhirajku0023/"><img src="https://img.shields.io/badge/VIEW%20PROFILE-FF7A59?style=flat-square&logo=leetcode&logoColor=14130F&labelColor=14130F"/></a>
 
 </td>
 </tr>
 </table>
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:000000,50:5c4a1f,100:d9b45c&height=3" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:ff7a59,100:ffd9c9&height=3" />
 
-<!-- ═══════════════════════ STATS ═══════════════════════ -->
-## 📊 GitHub Analytics
+## Activity
 
 <div align="center">
 
-<a href="https://github.com/dhirajkumar-09">
-  <img height="195" src="https://github-readme-stats.vercel.app/api?username=dhirajkumar-09&show_icons=true&hide_title=true&count_private=true&border_radius=12&bg_color=0d0d0d&border_color=5c4a1f&title_color=d9b45c&icon_color=d9b45c&text_color=f2efe9&ring_color=d9b45c&cache_seconds=14400" alt="GitHub Stats"/>
-</a>
-<a href="https://github.com/dhirajkumar-09">
-  <img height="195" src="https://github-readme-stats.vercel.app/api/top-langs/?username=dhirajkumar-09&layout=compact&langs_count=6&border_radius=12&bg_color=0d0d0d&border_color=5c4a1f&title_color=d9b45c&text_color=f2efe9&cache_seconds=14400" alt="Top Languages"/>
-</a>
+<img height="195" src="https://github-readme-stats.vercel.app/api?username=dhirajkumar-09&show_icons=true&hide_title=true&count_private=true&border_radius=12&bg_color=faf8f4&border_color=e4ded2&icon_color=e8553d&text_color=14130f&ring_color=ff7a59&cache_seconds=14400" alt="GitHub Stats"/>
+<img height="195" src="https://github-readme-stats.vercel.app/api/top-langs/?username=dhirajkumar-09&layout=compact&langs_count=6&border_radius=12&bg_color=faf8f4&border_color=e4ded2&title_color=c2410c&text_color=14130f&cache_seconds=14400" alt="Top Languages"/>
 
-<br/><br/>
+<img src="https://streak-stats.demolab.com/?user=dhirajkumar-09&theme=default&hide_border=true&background=FAF8F4&ring=FF7A59&fire=E8553D&currStreakLabel=C2410C&sideLabels=14130F&currStreakNum=14130F&sideNums=14130F&dates=57534A" alt="GitHub Streak"/>
 
-<img src="https://streak-stats.demolab.com/?user=dhirajkumar-09&theme=dark&hide_border=true&background=000000&ring=D9B45C&fire=D9B45C&currStreakLabel=D9B45C&sideLabels=F2EFE9&currStreakNum=F2EFE9&sideNums=F2EFE9&dates=8a6d24" alt="GitHub Streak"/>
+![LeetCode Stats](https://leetcard.jacoblin.cool/dhirajku0023?theme=light&font=Inter&ext=heatmap)
+
+<img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=dhirajkumar-09&bg_color=FAF8F4&color=C2410C&line=FF7A59&point=14130F&area=true&area_color=FFD9C9&hide_border=true&title_color=C2410C" alt="Contribution Graph"/>
+
+<img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/output/snake-coral.svg" alt="Contribution snake"/>
 
 </div>
 
-### 🧩 LeetCode Progress
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:ff7a59,100:ffd9c9&height=3" />
 
 <div align="center">
 
-![LeetCode Stats](https://leetcard.jacoblin.cool/dhirajku0023?theme=dark&font=JetBrains%20Mono&ext=heatmap)
+### Let's build something.
+Open to collaborations, internships and interesting projects.
 
-</div>
-
-### 📈 Contribution Graph
-
-<div align="center">
-
-<img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=dhirajkumar-09&bg_color=000000&color=D9B45C&line=D9B45C&point=F2EFE9&area=true&area_color=8a6d24&hide_border=true&title_color=D9B45C" alt="Contribution Graph"/>
-
-</div>
-
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:000000,50:5c4a1f,100:d9b45c&height=3" />
-
-<!-- ═══════════════════════ CONNECT ═══════════════════════ -->
-## 🤝 Let's Connect
-
-<div align="center">
-
-**Open to collaborations, internships and interesting projects.**
-Got an idea in AI, full-stack or DSA? Let's talk.
-
-<a href="mailto:dhidna9090@gmail.com"><img src="https://img.shields.io/badge/SAY%20HELLO-d9b45c?style=for-the-badge&logo=gmail&logoColor=000000&labelColor=000000"/></a>
-<a href="https://www.linkedin.com/in/dhiraj-kumar-01b185350"><img src="https://img.shields.io/badge/CONNECT%20ON%20LINKEDIN-d9b45c?style=for-the-badge&logo=linkedin&logoColor=000000&labelColor=000000"/></a>
-
-<br/><br/>
+<a href="mailto:dhidna9090@gmail.com"><img src="https://img.shields.io/badge/SAY%20HELLO-FF7A59?style=for-the-badge&logo=gmail&logoColor=14130F&labelColor=14130F"/></a>
+<a href="https://www.linkedin.com/in/dhiraj-kumar-01b185350"><img src="https://img.shields.io/badge/LINKEDIN-FF7A59?style=for-the-badge&logo=linkedin&logoColor=14130F&labelColor=14130F"/></a>
 
 <em>"Discipline is choosing between what you want now and what you want most."</em>
 
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=18&duration=3000&pause=1000&color=D9B45C&center=true&vCenter=true&width=520&lines=Thanks+for+stopping+by.;Now+go+build+something." alt="footer typing" />
-
 </div>
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:d9b45c,30:8a6d24,60:3d2e0f,100:000000&height=140&section=footer" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:ff7a59,100:ffd9c9&height=120&section=footer&animation=twinkling" />
