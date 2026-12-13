@@ -108,9 +108,9 @@ Clean Python solutions documenting my DSA journey.
   <img height="195" src="https://github-readme-stats.vercel.app/api?username=dhirajkumar-09&show_icons=true&hide_title=true&count_private=true&border_radius=12&bg_color=faf8f4&border_color=e4ded2&icon_color=e8553d&text_color=14130f&ring_color=ff7a59&cache_seconds=14400" alt="GitHub Stats"/>
 </picture>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=dhirajkumar-09&layout=compact&langs_count=6&border_radius=12&bg_color=181513&border_color=362d28&title_color=ff8a6b&text_color=faf8f4&cache_seconds=14400"/>
-  <source media="(prefers-color-scheme: light)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=dhirajkumar-09&layout=compact&langs_count=6&border_radius=12&bg_color=faf8f4&border_color=e4ded2&title_color=c2410c&text_color=14130f&cache_seconds=14400"/>
-  <img height="195" src="https://github-readme-stats.vercel.app/api/top-langs/?username=dhirajkumar-09&layout=compact&langs_count=6&border_radius=12&bg_color=faf8f4&border_color=e4ded2&title_color=c2410c&text_color=14130f&cache_seconds=14400" alt="Top Languages"/>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=dhirajkumar-09&layout=compact&langs_count=6&card_width=467&border_radius=12&bg_color=181513&border_color=362d28&title_color=ff8a6b&text_color=faf8f4&cache_seconds=14400"/>
+  <source media="(prefers-color-scheme: light)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=dhirajkumar-09&layout=compact&langs_count=6&card_width=467&border_radius=12&bg_color=faf8f4&border_color=e4ded2&title_color=c2410c&text_color=14130f&cache_seconds=14400"/>
+  <img height="195" src="https://github-readme-stats.vercel.app/api/top-langs/?username=dhirajkumar-09&layout=compact&langs_count=6&card_width=467&border_radius=12&bg_color=faf8f4&border_color=e4ded2&title_color=c2410c&text_color=14130f&cache_seconds=14400" alt="Top Languages"/>
 </picture>
 
 <picture>
@@ -120,9 +120,9 @@ Clean Python solutions documenting my DSA journey.
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://leetcard.jacoblin.cool/dhirajku0023?theme=dark&colors=181513,362d28,faf8f4,b8afa4,ff7a59,ff7a59,fbbf24,f87171&font=Inter&ext=heatmap&border=1&radius=12"/>
-  <source media="(prefers-color-scheme: light)" srcset="https://leetcard.jacoblin.cool/dhirajku0023?theme=light&colors=faf8f4,e4ded2,14130f,57534a,ff7a59,e8553d,f59e0b,b91c1c&font=Inter&ext=heatmap&border=1&radius=12"/>
-  <img src="https://leetcard.jacoblin.cool/dhirajku0023?theme=light&colors=faf8f4,e4ded2,14130f,57534a,ff7a59,e8553d,f59e0b,b91c1c&font=Inter&ext=heatmap&border=1&radius=12" alt="LeetCode Stats"/>
+  <source media="(prefers-color-scheme: dark)" srcset="https://leetcard.jacoblin.cool/dhirajku0023?theme=dark&colors=181513%2C362d28%2Cfaf8f4%2Cb8afa4%2Cff7a59%2Cff7a59%2Cfbbf24%2Cf87171&font=Inter&ext=heatmap&border=1&radius=12"/>
+  <source media="(prefers-color-scheme: light)" srcset="https://leetcard.jacoblin.cool/dhirajku0023?theme=light&colors=faf8f4%2Ce4ded2%2C14130f%2C57534a%2Cff7a59%2Ce8553d%2Cf59e0b%2Cb91c1c&font=Inter&ext=heatmap&border=1&radius=12"/>
+  <img src="https://leetcard.jacoblin.cool/dhirajku0023?theme=light&colors=faf8f4%2Ce4ded2%2C14130f%2C57534a%2Cff7a59%2Ce8553d%2Cf59e0b%2Cb91c1c&font=Inter&ext=heatmap&border=1&radius=12" alt="LeetCode Stats"/>
 </picture>
 
 <picture>
