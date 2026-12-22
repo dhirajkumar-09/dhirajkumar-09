@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="68" viewBox="0 0 840 68" role="img" aria-label="git push origin main">
+  <style>
+    @keyframes blinkSq {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor { animation: blinkSq 1s step-end infinite; }
+  </style>
+  <rect x="0.5" y="0.5" width="839" height="67" rx="12" fill="#ffffff" stroke="#e2e5ea"/>
+  <text x="24" y="29" fill="#dc2626" font-size="13.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">$</text>
+  <text x="39" y="29" fill="#111827" font-size="13.5" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">git push origin main</text>
+  <rect x="210" y="18" width="8" height="13" rx="1.5" fill="#dc2626" class="cursor"/>
+  <text x="24" y="50" fill="#4b5563" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">To github.com:dhirajkumar-09/dhirajkumar-09.git · main -&gt; main · built with contribution squares</text>
+</svg>
