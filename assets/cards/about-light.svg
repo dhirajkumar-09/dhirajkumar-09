@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="264" viewBox="0 0 840 264" role="img" aria-label="About Dhiraj Kumar — git log graph">
   <style>
     @keyframes rowBuild {
-      0% { opacity: 0.72; transform: translateX(-4px); }
-      18%, 78% { opacity: 1; transform: translateX(0); }
-      92%, 100% { opacity: 0.72; transform: translateX(-4px); }
+      0%, 58% { opacity: 1; transform: translateX(0); }
+      68%, 74% { opacity: 0.72; transform: translateX(-4px); }
+      90%, 100% { opacity: 1; transform: translateX(0); }
     }
     @keyframes branchGrow {
-      0% { stroke-dashoffset: 200; }
-      26%, 78% { stroke-dashoffset: 0; }
-      92%, 100% { stroke-dashoffset: 200; }
+      0%, 58% { stroke-dashoffset: 0; }
+      68%, 74% { stroke-dashoffset: 200; }
+      90%, 100% { stroke-dashoffset: 0; }
     }
     @keyframes ping {
       0% { transform: scale(1); opacity: 0.9; }
@@ -52,7 +52,7 @@
     <circle cx="36" cy="130" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
     <text x="52" y="134" fill="#ef4444" font-size="12" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">4b91c04</text>
     
-    <text x="114" y="134" fill="#111827" font-size="12.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">solving DSA daily on LeetCode in Python &amp; Java (140+)</text>
+    <text x="114" y="134" fill="#111827" font-size="12.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">solving DSA daily on LeetCode (153+ solved)</text>
     <text x="816" y="134" text-anchor="end" fill="#4b5563" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">daily</text>
   </g>
   <g class="row" style="animation-delay:0.48s">

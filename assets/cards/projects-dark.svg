@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="304" viewBox="0 0 840 304" role="img" aria-label="Pinned Projects">
   <style>
     @keyframes cardBuild {
-      0% { opacity: 0.85; transform: translateY(3px); }
-      18%, 78% { opacity: 1; transform: translateY(0); }
-      92%, 100% { opacity: 0.85; transform: translateY(3px); }
+      0%, 58% { opacity: 1; transform: translateY(0); }
+      68%, 74% { opacity: 0.85; transform: translateY(3px); }
+      90%, 100% { opacity: 1; transform: translateY(0); }
     }
     @keyframes dotPulse {
       0%, 100% { opacity: 0.3; transform: scale(0.75); }

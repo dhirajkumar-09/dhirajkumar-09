@@ -3,6 +3,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 
 const USERNAME = "dhirajkumar-09";
+const LEETCODE_USERNAME = "dhirajku0023";
 const OUT_DIR = path.resolve("assets/cards");
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 
@@ -22,6 +23,7 @@ const THEMES = {
     portraitLevels: ["#11151c", "#3b0d10", "#73151a", "#b42026", "#ef3238", "#ff6e6e"],
     barColors: ["#591316", "#78171b", "#961b20", "#b52026", "#d2262c", "#e82d34", "#ff3b3b", "#ff5c5c"],
     waffleColors: ["#ff3b3b", "#cc252c", "#ff7a7a", "#f0f3f6", "#8a1a1f", "#64748b"],
+    snakeColors: ["#ffffff", "#ff6e6e", "#ff3b3b", "#cc272e", "#8a1a1f", "#4b1114"],
     accent: "#ff3b3b",
     accentBright: "#ff6e6e",
     pillBg: "#1a202b",
@@ -42,6 +44,7 @@ const THEMES = {
     portraitLevels: ["#f3f4f6", "#fcd0d0", "#f89494", "#ef4444", "#c81e1e", "#7f1d1d"],
     barColors: ["#fecaca", "#fca5a5", "#f87171", "#ef4444", "#dc2626", "#b91c1c", "#991b1b", "#7f1d1d"],
     waffleColors: ["#dc2626", "#f87171", "#991b1b", "#374151", "#fca5a5", "#9ca3af"],
+    snakeColors: ["#111827", "#dc2626", "#ef4444", "#f87171", "#fca5a5", "#fecaca"],
     accent: "#dc2626",
     accentBright: "#ef4444",
     pillBg: "#f3f4f6",
@@ -191,10 +194,11 @@ function decodePng(buf) {
 }
 
 function buildPortraitMatrix(png, gridSize = 32) {
-  const cropX0 = Math.floor(png.width * 0.25);
-  const cropX1 = Math.floor(png.width * 0.75);
-  const cropY0 = Math.floor(png.height * 0.04);
-  const cropY1 = Math.floor(png.height * 0.56);
+  // Tight 1:1 crop centered on Dhiraj's head, hair, face, collar, and denim jacket shoulders
+  const cropX0 = Math.floor(png.width * 0.34);
+  const cropX1 = Math.floor(png.width * 0.78);
+  const cropY0 = Math.floor(png.height * 0.08);
+  const cropY1 = Math.floor(png.height * 0.52);
   const cropW = cropX1 - cropX0;
   const cropH = cropY1 - cropY0;
 
@@ -222,26 +226,46 @@ function buildPortraitMatrix(png, gridSize = 32) {
       const b = bSum / count;
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
       const warmth = (r - b) / 255;
-      const blueDominance = (b - r) / 255;
 
-      const dx = (gx - (gridSize - 1) / 2) / (gridSize / 2);
-      const dy = (gy - (gridSize - 1) / 2) / (gridSize / 2);
-      const isOuterBg = Math.hypot(dx, dy + 0.08) > 0.90 && lum < 0.34;
-      const isStudioBg = (blueDominance > 0.04 && lum < 0.36) || isOuterBg;
+      // Normalized coordinates inside the 32x32 portrait crop
+      const nx = (gx + 0.5) / gridSize;
+      const ny = (gy + 0.5) / gridSize;
+
+      // Foreground silhouette mask separating Dhiraj from the bright DevFest banner behind him
+      const inHead = Math.hypot((nx - 0.48) / 0.24, (ny - 0.35) / 0.29) <= 1.0;
+      const inNeck = ny >= 0.55 && ny <= 0.78 && Math.abs(nx - 0.50) <= 0.18;
+      const shoulderHalfW = 0.15 + Math.max(0, ny - 0.64) * 1.25;
+      const inShoulders = ny >= 0.64 && Math.abs(nx - 0.51) <= Math.min(0.47, shoulderHalfW);
+      const inSubject = inHead || inNeck || inShoulders;
+
+      // Remove bright neutral banner patches peeking inside edge of mask
+      const isWhiteBanner = lum > 0.66 && warmth < 0.08 && ny < 0.70;
+      const isLightSideBg = !inHead && ny < 0.68 && lum > 0.50;
 
       let level = 0;
-      if (isStudioBg) {
+      if (!inSubject || isWhiteBanner || isLightSideBg) {
         level = 0;
-      } else if (warmth > 0.045 || lum > 0.30) {
-        const score = Math.min(1, Math.max(0, (lum - 0.14) * 1.55 + warmth * 0.5));
-        if (score > 0.72) level = 5;
-        else if (score > 0.50) level = 4;
-        else if (score > 0.30) level = 3;
-        else level = 2;
+      } else if (ny < 0.68) {
+        // Face, hair, eyes, beard, neck
+        if (lum < 0.20) {
+          // Hair, eyebrows, pupils, beard, black collar
+          level = lum < 0.10 ? 1 : 2;
+        } else if (warmth > 0.045 || lum > 0.28) {
+          // Skin highlights stretched across 3..5 so face reads vividly
+          const score = Math.min(1, Math.max(0, (lum - 0.22) * 1.7 + warmth * 0.6));
+          if (score > 0.68) level = 5;
+          else if (score > 0.42) level = 4;
+          else level = 3;
+        } else {
+          level = 2;
+        }
       } else {
-        if (lum < 0.075) level = 1;
-        else if (lum < 0.19) level = 2;
-        else level = 3;
+        // Denim jacket & cream knit collar opening
+        const inSweater = Math.abs(nx - 0.50) < 0.13 && lum > 0.62;
+        if (inSweater) level = 4;
+        else if (lum > 0.42) level = 3;
+        else if (lum > 0.24) level = 2;
+        else level = 1;
       }
       row.push(level);
     }
@@ -260,7 +284,7 @@ const PIXEL_FONT = {
   J: ["00111", "00010", "00010", "00010", "10010", "10010", "01100"],
 };
 
-// ---------- GitHub Data Fetching ----------
+// ---------- Data Fetching ----------
 async function fetchJson(url, headers = {}) {
   const h = { "User-Agent": "dhirajkumar-09-readme-bot", ...headers };
   if (TOKEN) h.Authorization = `Bearer ${TOKEN}`;
@@ -327,6 +351,51 @@ function fmtMonthYear(iso) {
   return dt.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+async function fetchLeetCodeData() {
+  const fallback = {
+    username: LEETCODE_USERNAME,
+    rank: "#1217302",
+    total: 153,
+    easy: { solved: 118, total: 982 },
+    medium: { solved: 33, total: 2166 },
+    hard: { solved: 2, total: 1004 },
+    heatmap: [],
+  };
+  try {
+    const svg = await fetchText(`https://leetcard.jacoblin.cool/${LEETCODE_USERNAME}?ext=heatmap`);
+    const texts = [...svg.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map((m) => m[1].trim());
+    const parsePair = (str, def) => {
+      const m = String(str || "").match(/(\d+)\s*\/\s*(\d+)/);
+      return m ? { solved: Number(m[1]), total: Number(m[2]) } : def;
+    };
+    const totalIdx = texts.findIndex((x) => /^\d+$/.test(x));
+    const easyIdx = texts.indexOf("Easy");
+    const medIdx = texts.indexOf("Medium");
+    const hardIdx = texts.indexOf("Hard");
+    const rankStr = texts.find((x) => x.startsWith("#")) || fallback.rank;
+
+    const cells = [
+      ...svg.matchAll(/#_([0-9a-z]+)\{transform:translate\(([0-9.]+)px,\s*([0-9.]+)px\);fill:var\(--color-1\);opacity:([0-9.]+);/g),
+    ].map((m) => ({
+      x: Math.round(Number(m[2]) / 8.85),
+      y: Math.round(Number(m[3]) / 8.85),
+      op: Number(m[4]),
+    }));
+
+    return {
+      username: LEETCODE_USERNAME,
+      rank: rankStr,
+      total: totalIdx >= 0 ? Number(texts[totalIdx]) : fallback.total,
+      easy: easyIdx >= 0 ? parsePair(texts[easyIdx + 1], fallback.easy) : fallback.easy,
+      medium: medIdx >= 0 ? parsePair(texts[medIdx + 1], fallback.medium) : fallback.medium,
+      hard: hardIdx >= 0 ? parsePair(texts[hardIdx + 1], fallback.hard) : fallback.hard,
+      heatmap: cells,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
 async function gatherGitHubData() {
   let user = { avatar_url: "https://avatars.githubusercontent.com/u/263217583?v=4", public_repos: 32 };
   let ownRepos = [];
@@ -335,7 +404,6 @@ async function gatherGitHubData() {
     const repos = await fetchJson(`https://api.github.com/users/${USERNAME}/repos?sort=updated&per_page=100`);
     ownRepos = repos.filter((r) => !r.fork);
   } catch {
-    // Unauthenticated API rate-limit fallback (use direct avatar CDN + profile HTML)
     try {
       const profileHtml = await fetchText(`https://github.com/${USERNAME}`);
       const repoCountMatch = profileHtml.match(/Repositories[\s\S]*?<span[^>]*class="Counter"[^>]*>(\d+)<\/span>/);
@@ -344,9 +412,10 @@ async function gatherGitHubData() {
       // Keep fallback
     }
   }
+
   let avatarPng;
   try {
-    const avatarBuf = Buffer.from(await (await fetch(`${user.avatar_url}&s=256`, { headers: { Accept: "image/png" } })).arrayBuffer());
+    const avatarBuf = Buffer.from(await (await fetch(`${user.avatar_url}&s=400`, { headers: { Accept: "image/png" } })).arrayBuffer());
     if (avatarBuf.subarray(0, 8).toString("hex") === "89504e470d0a1a0a") {
       avatarPng = decodePng(avatarBuf);
     }
@@ -525,6 +594,8 @@ async function gatherGitHubData() {
     },
   ];
 
+  const leetcode = await fetchLeetCodeData();
+
   return {
     user,
     avatarPng,
@@ -551,6 +622,7 @@ async function gatherGitHubData() {
       total: totalContribs,
     },
     projects,
+    leetcode,
   };
 }
 
@@ -575,7 +647,6 @@ function buildHeroSvg(data, mode) {
   const pX0 = 24;
   const pY0 = 22;
 
-  // Diagonal wave + staggered pixel assembly right from t=0 over an active 8s loop
   const portraitSquares = [];
   for (let y = 0; y < portrait.length; y++) {
     for (let x = 0; x < portrait[y].length; x++) {
@@ -586,10 +657,9 @@ function buildHeroSvg(data, mode) {
           `<rect x="${pX0 + x * pitch}" y="${pY0 + y * pitch}" width="${cell}" height="${cell}" rx="1.4" fill="${fill}"/>`
         );
       } else {
-        const delay = (((x + y) * 0.025 + ((x * 7 + y * 11) % 9) * 0.04)).toFixed(2);
-        const cls = lvl >= 4 ? "sq hi" : "sq";
+        const delay = (((x + y) * 0.024 + ((x * 7 + y * 11) % 7) * 0.035)).toFixed(2);
         portraitSquares.push(
-          `<rect x="${pX0 + x * pitch}" y="${pY0 + y * pitch}" width="${cell}" height="${cell}" rx="1.4" fill="${fill}" class="${cls}" style="animation-delay:${delay}s"/>`
+          `<rect x="${pX0 + x * pitch}" y="${pY0 + y * pitch}" width="${cell}" height="${cell}" rx="1.4" fill="${fill}" class="sq" style="animation-delay:${delay}s"/>`
         );
       }
     }
@@ -638,26 +708,23 @@ function buildHeroSvg(data, mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dhiraj Kumar — contribution square hero banner">
   <style>
     @keyframes sqWave {
-      0% { opacity: 0.14; transform: scale(0.68); }
-      18% { opacity: 1; transform: scale(1.06); }
-      24%, 74% { opacity: 1; transform: scale(1); }
-      86%, 94% { opacity: 0.14; transform: scale(0.68); }
-      100% { opacity: 0.14; transform: scale(0.68); }
+      0%, 54% { opacity: 1; transform: scale(1); }
+      66%, 72% { opacity: 0.26; transform: scale(0.76); }
+      88%, 100% { opacity: 1; transform: scale(1); }
     }
     @keyframes nameWave {
-      0% { opacity: 0.16; transform: scale(0.66); filter: brightness(0.9); }
-      18% { opacity: 1; transform: scale(1.08); filter: brightness(1.25); }
-      26%, 72% { opacity: 1; transform: scale(1); filter: brightness(1); }
-      86%, 95% { opacity: 0.16; transform: scale(0.66); }
-      100% { opacity: 0.16; transform: scale(0.66); }
+      0%, 54% { opacity: 1; transform: scale(1); }
+      66%, 72% { opacity: 0.28; transform: scale(0.74); }
+      84% { opacity: 1; transform: scale(1.08); }
+      90%, 100% { opacity: 1; transform: scale(1); }
     }
     @keyframes shimmerBg {
       0%, 100% { opacity: 0.55; }
-      50% { opacity: 0.9; }
+      50% { opacity: 0.92; }
     }
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.3; transform: scale(0.82); }
+      50% { opacity: 0.35; transform: scale(0.82); }
     }
     @keyframes cursorBlink {
       0%, 49% { opacity: 1; }
@@ -701,8 +768,8 @@ function buildHeroSvg(data, mode) {
     <rect x="${nX0 + 392}" y="203" width="7" height="12" rx="1.5" fill="${t.accent}" class="cur"/>
     <rect x="${nX0 + 13}" y="229" width="154" height="22" rx="5" fill="${t.pillBg}" stroke="${t.accentBorder}"/>
     <text x="${nX0 + 90}" y="243.5" text-anchor="middle" fill="${t.accentBright}" font-size="11" font-weight="700" font-family="${FONT_MONO}">OPEN TO COLLABORATE</text>
-    <rect x="${nX0 + 177}" y="229" width="166" height="22" rx="5" fill="${t.pillBg}" stroke="${t.subBorder}"/>
-    <text x="${nX0 + 260}" y="243.5" text-anchor="middle" fill="${t.muted}" font-size="11" font-family="${FONT_MONO}">CONSISTENCY &gt; INTENSITY</text>
+    <rect x="${nX0 + 177}" y="229" width="194" height="22" rx="5" fill="${t.pillBg}" stroke="${t.subBorder}"/>
+    <text x="${nX0 + 274}" y="243.5" text-anchor="middle" fill="${t.muted}" font-size="11" font-family="${FONT_MONO}">${data.leetcode.total}+ LEETCODE · ${data.streaks.current}D STREAK</text>
   </g>
 </svg>`;
 }
@@ -714,7 +781,7 @@ function buildAboutSvg(data, mode) {
   const commits = [
     { hash: "a8f3d21", branch: "(HEAD -> main)", msg: "shipping EduForge & Stadium Command Centre", time: "Today" },
     { hash: "7c2e109", branch: "", msg: `holding a ${data.streaks.current}-day GitHub contribution streak`, time: "this week" },
-    { hash: "4b91c04", branch: "", msg: "solving DSA daily on LeetCode in Python & Java (140+)", time: "daily" },
+    { hash: "4b91c04", branch: "", msg: `solving DSA daily on LeetCode (${data.leetcode.total}+ solved)`, time: "daily" },
     { hash: "9e52a18", branch: "", msg: "building DARPAN_Sathi & AI-powered student tools", time: "recent" },
     { hash: "3d18f72", branch: "", msg: "working with Java, C++, Python, React & TypeScript", time: "2026" },
     { hash: "1f04e8a", branch: "", msg: "init: 2nd-year CSE (IoT) developer, Patna", time: "2025" },
@@ -751,14 +818,14 @@ function buildAboutSvg(data, mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="About Dhiraj Kumar — git log graph">
   <style>
     @keyframes rowBuild {
-      0% { opacity: 0.72; transform: translateX(-4px); }
-      18%, 78% { opacity: 1; transform: translateX(0); }
-      92%, 100% { opacity: 0.72; transform: translateX(-4px); }
+      0%, 58% { opacity: 1; transform: translateX(0); }
+      68%, 74% { opacity: 0.72; transform: translateX(-4px); }
+      90%, 100% { opacity: 1; transform: translateX(0); }
     }
     @keyframes branchGrow {
-      0% { stroke-dashoffset: 200; }
-      26%, 78% { stroke-dashoffset: 0; }
-      92%, 100% { stroke-dashoffset: 200; }
+      0%, 58% { stroke-dashoffset: 0; }
+      68%, 74% { stroke-dashoffset: 200; }
+      90%, 100% { stroke-dashoffset: 0; }
     }
     @keyframes ping {
       0% { transform: scale(1); opacity: 0.9; }
@@ -822,10 +889,10 @@ function buildStackSvg(mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tech stack — 16 technologies">
   <style>
     @keyframes tilePop {
-      0% { opacity: 0.58; transform: translateY(4px) scale(0.9); }
-      18% { opacity: 1; transform: translateY(-2px) scale(1.05); }
-      24%, 76% { opacity: 1; transform: translateY(0) scale(1); }
-      90%, 100% { opacity: 0.58; transform: translateY(4px) scale(0.9); }
+      0%, 58% { opacity: 1; transform: translateY(0) scale(1); }
+      68%, 74% { opacity: 0.65; transform: translateY(3px) scale(0.92); }
+      84% { opacity: 1; transform: translateY(-2px) scale(1.05); }
+      92%, 100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes borderGlow {
       0%, 30%, 70%, 100% { stroke: ${t.subBorder}; }
@@ -877,11 +944,9 @@ function buildStatsAndLanguagesSvg(data, mode) {
         const by = baseBottomY - (b + 1) * brickH - b * brickGap;
         const cIdx = Math.min(t.barColors.length - 1, Math.floor((b / Math.max(1, bricksCount - 1)) * (t.barColors.length - 1)));
         const delay = (i * 0.12 + b * 0.065).toFixed(2);
-        const cls = b === bricksCount - 1 ? "sq top" : "sq";
-        bricks += `<rect x="${bx}" y="${by}" width="${barW}" height="${brickH}" rx="2" fill="${t.barColors[cIdx]}" class="${cls}" style="animation-delay:${delay}s"/>`;
+        bricks += `<rect x="${bx}" y="${by}" width="${barW}" height="${brickH}" rx="2" fill="${t.barColors[cIdx]}" class="sq" style="animation-delay:${delay}s"/>`;
       }
       const topLabelY = baseBottomY - bricksCount * (brickH + brickGap) - 7;
-      const valDelay = (i * 0.12 + bricksCount * 0.065).toFixed(2);
       return `
       ${bricks}
       <text x="${bx + barW / 2}" y="${topLabelY}" text-anchor="middle" fill="${t.text}" font-size="13" font-weight="700" font-family="${FONT_MONO}">${m.val.toLocaleString("en-US")}</text>
@@ -938,10 +1003,10 @@ function buildStatsAndLanguagesSvg(data, mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="GitHub Stats and Top Languages">
   <style>
     @keyframes sqIn {
-      0% { opacity: 0.14; transform: scale(0.65); }
-      18% { opacity: 1; transform: scale(1.07); }
-      26%, 75% { opacity: 1; transform: scale(1); }
-      89%, 100% { opacity: 0.14; transform: scale(0.65); }
+      0%, 56% { opacity: 1; transform: scale(1); }
+      68%, 74% { opacity: 0.24; transform: scale(0.72); }
+      84% { opacity: 1; transform: scale(1.07); }
+      92%, 100% { opacity: 1; transform: scale(1); }
     }
     .sq {
       transform-box: fill-box;
@@ -964,10 +1029,76 @@ function buildStatsAndLanguagesSvg(data, mode) {
 </svg>`;
 }
 
+// ---------- Snake Path Generator for Streak Heatmap ----------
+function buildSnakeTour(numWeeks, activeCoords) {
+  // Active cells sorted cleanly, traversed via smooth Manhattan 1-cell steps
+  const remaining = new Map();
+  for (const [w, d] of activeCoords) {
+    remaining.set(`${w},${d}`, [w, d]);
+  }
+  const path = [];
+  const eatenAt = new Map();
+
+  let cw = 0;
+  let cd = 0;
+  if (activeCoords.length > 0) {
+    // Start near first active cell
+    const sorted = [...activeCoords].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    [cw, cd] = sorted[0];
+  }
+  path.push([cw, cd]);
+  if (remaining.has(`${cw},${cd}`)) {
+    eatenAt.set(`${cw},${cd}`, 0);
+    remaining.delete(`${cw},${cd}`);
+  }
+
+  // Greedy nearest-neighbor with Manhattan stepping covering full 52w year
+  while (remaining.size > 0 && path.length < 520) {
+    let bestKey = null;
+    let bestDist = Infinity;
+    let bestPair = null;
+    for (const [k, [tw, td]] of remaining.entries()) {
+      const dist = Math.abs(tw - cw) + Math.abs(td - cd);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestKey = k;
+        bestPair = [tw, td];
+        if (dist === 1) break;
+      }
+    }
+    if (!bestPair) break;
+    const [tw, td] = bestPair;
+    while (cw !== tw && path.length < 520) {
+      cw += cw < tw ? 1 : -1;
+      path.push([cw, cd]);
+      const k = `${cw},${cd}`;
+      if (remaining.has(k)) {
+        eatenAt.set(k, path.length - 1);
+        remaining.delete(k);
+      }
+    }
+    while (cd !== td && path.length < 520) {
+      cd += cd < td ? 1 : -1;
+      path.push([cw, cd]);
+      const k = `${cw},${cd}`;
+      if (remaining.has(k)) {
+        eatenAt.set(k, path.length - 1);
+        remaining.delete(k);
+      }
+    }
+    if (remaining.has(bestKey)) {
+      eatenAt.set(bestKey, path.length - 1);
+      remaining.delete(bestKey);
+    }
+  }
+
+  return { path, eatenAt };
+}
+
 function buildStreakSvg(data, mode) {
   const t = THEMES[mode];
   const W = 840;
-  const H = 216;
+  const H = 228;
 
   const days = data.calendarDays.slice(-371);
   const firstDate = days.length ? new Date(`${days[0].date}T00:00:00Z`) : new Date();
@@ -981,6 +1112,17 @@ function buildStreakSvg(data, mode) {
   const gridY0 = 76;
   const pitch = 11.1;
   const size = 9.0;
+
+  const activeCoords = [];
+  for (let w = 0; w < numWeeks; w++) {
+    for (let d = 0; d < 7; d++) {
+      const entry = cells[w * 7 + d];
+      if (entry && entry.level > 0) activeCoords.push([w, d]);
+    }
+  }
+  const { path: snakePath, eatenAt } = buildSnakeTour(numWeeks, activeCoords);
+  const totalSteps = Math.max(1, snakePath.length - 1);
+  const durSec = 14;
 
   const monthLabels = [];
   let lastMonth = -1;
@@ -1007,59 +1149,199 @@ function buildStreakSvg(data, mode) {
       if (!entry) continue;
       const x = (gridX0 + w * pitch).toFixed(1);
       const y = (gridY0 + d * pitch).toFixed(1);
-      const fill = t.levels[Math.min(4, Math.max(0, entry.level))];
-      if (entry.level > 0) {
-        const delay = (w * 0.03 + d * 0.025).toFixed(2);
-        squares.push(`<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2" fill="${fill}" class="sq" style="animation-delay:${delay}s"/>`);
+      const baseFill = t.levels[Math.min(4, Math.max(0, entry.level))];
+      const stepIdx = eatenAt.get(`${w},${d}`);
+      if (entry.level > 0 && typeof stepIdx === "number") {
+        // Cell stays lit until snake eats it, then dims to emptySq and pops back at 94%
+        const eatT = Math.min(0.88, Math.max(0.02, (stepIdx / totalSteps) * 0.88));
+        const afterT = Math.min(0.90, eatT + 0.015).toFixed(3);
+        const eatTStr = eatT.toFixed(3);
+        squares.push(
+          `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2" fill="${baseFill}"><animate attributeName="fill" values="${baseFill};${baseFill};${t.emptySq};${t.emptySq};${baseFill}" keyTimes="0;${eatTStr};${afterT};0.93;1" dur="${durSec}s" repeatCount="indefinite"/></rect>`
+        );
       } else {
-        squares.push(`<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2" fill="${fill}"/>`);
+        squares.push(`<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2" fill="${baseFill}"/>`);
       }
     }
   }
 
+  // Build 6-segment animated snake (head + 5 tapering body squares)
+  // Pad snake path at end so it holds briefly before looping back
+  const snakeSvg = t.snakeColors
+    .map((segColor, idx) => {
+      const segSize = Math.max(5.2, 9.4 - idx * 0.75);
+      const offset = (size - segSize) / 2;
+      const xs = [];
+      const ys = [];
+      for (let s = 0; s < snakePath.length; s++) {
+        const pIdx = Math.max(0, s - idx);
+        const [sw, sd] = snakePath[pIdx];
+        xs.push((gridX0 + sw * pitch + offset).toFixed(1));
+        ys.push((gridY0 + sd * pitch + offset).toFixed(1));
+      }
+      // Hold at end briefly, then loop cleanly
+      const lastX = xs[xs.length - 1];
+      const lastY = ys[ys.length - 1];
+      const holdSteps = Math.max(8, Math.round(xs.length * 0.12));
+      for (let k = 0; k < holdSteps; k++) {
+        xs.push(lastX);
+        ys.push(lastY);
+      }
+      const rx = idx === 0 ? "2.4" : "1.8";
+      return `<rect width="${segSize.toFixed(1)}" height="${segSize.toFixed(1)}" rx="${rx}" fill="${segColor}" x="${xs[0]}" y="${ys[0]}"><animate attributeName="x" values="${xs.join(";")}" dur="${durSec}s" repeatCount="indefinite"/><animate attributeName="y" values="${ys.join(";")}" dur="${durSec}s" repeatCount="indefinite"/></rect>`;
+    })
+    .join("");
+
   const s = data.streaks;
   const rangeStr = days.length ? `${fmtMonthYear(days[0].date)} – ${fmtMonthYear(days[days.length - 1].date)}` : "Last 52 weeks";
   const statX = 672;
+  const barWidth = Math.round(numWeeks * pitch - 2);
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="GitHub Contribution Heatmap and Streak">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="GitHub Contribution Snake Heatmap and Streak">
   <style>
-    @keyframes sweepSq {
-      0% { opacity: 0.14; transform: scale(0.65); }
-      18% { opacity: 1; transform: scale(1.1); }
-      26%, 76% { opacity: 1; transform: scale(1); }
-      90%, 100% { opacity: 0.14; transform: scale(0.65); }
-    }
     @keyframes streakGlow {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.72; }
     }
-    .sq {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: sweepSq 8.5s ease-in-out infinite both;
-    }
     .glow { animation: streakGlow 2.4s ease-in-out infinite; }
   </style>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
-  ${renderHeader(t, "streak", "contributions · 52w", rangeStr)}
+  ${renderHeader(t, "streak", "snk · contributions · 52w", rangeStr)}
   <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
   <text x="22" y="${gridY0 + 1 * pitch + 7}" fill="${t.muted}" font-size="10" font-family="${FONT_MONO}">Mon</text>
   <text x="22" y="${gridY0 + 3 * pitch + 7}" fill="${t.muted}" font-size="10" font-family="${FONT_MONO}">Wed</text>
   <text x="22" y="${gridY0 + 5 * pitch + 7}" fill="${t.muted}" font-size="10" font-family="${FONT_MONO}">Fri</text>
   ${monthLabels.join("")}
   ${squares.join("")}
+  ${snakeSvg}
+  <rect x="${gridX0}" y="164" width="${barWidth}" height="5" rx="2.5" fill="${t.emptySq}"/>
+  <rect x="${gridX0}" y="164" width="0" height="5" rx="2.5" fill="${t.accent}">
+    <animate attributeName="width" values="0;${barWidth};${barWidth};0" keyTimes="0;0.88;0.94;1" dur="${durSec}s" repeatCount="indefinite"/>
+  </rect>
+  <text x="${gridX0}" y="186" fill="${t.dim}" font-size="10" font-family="${FONT_MONO}">snake eats contribution squares · resets every ${durSec}s</text>
 
   <line x1="656" y1="54" x2="656" y2="${H - 20}" stroke="${t.border}" stroke-width="1"/>
   <g>
-    <text x="${statX}" y="80" fill="${t.text}" font-size="22" font-weight="800" font-family="${FONT_MONO}">${s.total.toLocaleString("en-US")}</text>
-    <text x="${statX}" y="96" fill="${t.muted}" font-size="10.5" font-family="${FONT_MONO}">total contributions</text>
+    <text x="${statX}" y="82" fill="${t.text}" font-size="22" font-weight="800" font-family="${FONT_MONO}">${s.total.toLocaleString("en-US")}</text>
+    <text x="${statX}" y="98" fill="${t.muted}" font-size="10.5" font-family="${FONT_MONO}">total contributions</text>
 
-    <text x="${statX}" y="132" fill="${t.accentBright}" font-size="20" font-weight="800" font-family="${FONT_MONO}" class="glow">${s.current} days</text>
-    <text x="${statX}" y="148" fill="${t.muted}" font-size="10.5" font-family="${FONT_MONO}">current · ${esc(fmtShortDate(s.currentStart))}–${esc(fmtShortDate(s.currentEnd))}</text>
+    <text x="${statX}" y="136" fill="${t.accentBright}" font-size="20" font-weight="800" font-family="${FONT_MONO}" class="glow">${s.current} days</text>
+    <text x="${statX}" y="152" fill="${t.muted}" font-size="10.5" font-family="${FONT_MONO}">current · ${esc(fmtShortDate(s.currentStart))}–${esc(fmtShortDate(s.currentEnd))}</text>
 
-    <text x="${statX}" y="182" fill="${t.text}" font-size="18" font-weight="700" font-family="${FONT_MONO}">${s.longest} days</text>
-    <text x="${statX}" y="198" fill="${t.muted}" font-size="10.5" font-family="${FONT_MONO}">longest · ${esc(fmtShortDate(s.longestStart))}–${esc(fmtShortDate(s.longestEnd))}</text>
+    <text x="${statX}" y="188" fill="${t.text}" font-size="18" font-weight="700" font-family="${FONT_MONO}">${s.longest} days</text>
+    <text x="${statX}" y="204" fill="${t.muted}" font-size="10.5" font-family="${FONT_MONO}">longest · ${esc(fmtShortDate(s.longestStart))}–${esc(fmtShortDate(s.longestEnd))}</text>
   </g>
+</svg>`;
+}
+
+function buildLeetCodeSvg(data, mode) {
+  const t = THEMES[mode];
+  const lc = data.leetcode;
+  const W = 840;
+  const H = 198;
+
+  // Segmented 16-square ring around total solved
+  const cx = 86;
+  const cy = 118;
+  const r = 44;
+  const ringSquares = [];
+  const totalSegs = 16;
+  const litSegs = Math.max(5, Math.min(totalSegs, Math.round((lc.total / 240) * totalSegs)));
+  for (let i = 0; i < totalSegs; i++) {
+    const angle = ((i / totalSegs) * Math.PI * 2) - Math.PI / 2;
+    const sx = cx + Math.cos(angle) * r - 4;
+    const sy = cy + Math.sin(angle) * r - 4;
+    const deg = ((angle * 180) / Math.PI + 90).toFixed(1);
+    const isLit = i < litSegs;
+    const fill = isLit ? (i === litSegs - 1 ? t.accentBright : t.accent) : t.emptySq;
+    const delay = (i * 0.08).toFixed(2);
+    const cls = isLit ? ` class="sq" style="animation-delay:${delay}s"` : "";
+    ringSquares.push(
+      `<rect x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="8" height="8" rx="1.8" transform="rotate(${deg} ${(sx + 4).toFixed(1)} ${(sy + 4).toFixed(1)})" fill="${fill}"${cls}/>`
+    );
+  }
+
+  // Difficulty horizontal brick bars
+  const diffs = [
+    { label: "Easy", ...lc.easy, color: t.accent },
+    { label: "Medium", ...lc.medium, color: t.accentBright },
+    { label: "Hard", ...lc.hard, color: t.waffleColors[3] },
+  ];
+  const brickMax = 16;
+  const diffRows = diffs
+    .map((d, idx) => {
+      const y = 76 + idx * 40;
+      const share = d.solved / Math.max(1, lc.total);
+      const filled = Math.max(1, Math.min(brickMax, Math.round(share * brickMax)));
+      let rowBricks = "";
+      for (let b = 0; b < brickMax; b++) {
+        const bx = 176 + b * 14;
+        const isLit = b < filled;
+        const fill = isLit ? d.color : t.emptySq;
+        const delay = (idx * 0.14 + b * 0.05).toFixed(2);
+        const cls = isLit ? ` class="sq" style="animation-delay:${delay}s"` : "";
+        rowBricks += `<rect x="${bx}" y="${y + 8}" width="11" height="9" rx="2" fill="${fill}"${cls}/>`;
+      }
+      return `
+      <text x="176" y="${y}" fill="${t.text}" font-size="11.5" font-weight="700" font-family="${FONT_MONO}">${d.label}</text>
+      <text x="398" y="${y}" text-anchor="end" fill="${t.muted}" font-size="11" font-family="${FONT_MONO}">${d.solved} / ${d.total}</text>
+      ${rowBricks}`;
+    })
+    .join("");
+
+  // 28-week recent LeetCode heatmap on the right (x=444..816)
+  const hmCols = 28;
+  const maxCol = lc.heatmap.length ? Math.max(...lc.heatmap.map((c) => c.x)) : 51;
+  const minCol = maxCol - hmCols + 1;
+  const cellMap = new Map(lc.heatmap.map((c) => [`${c.x},${c.y}`, c.op]));
+  const hmSquares = [];
+  const hmX0 = 444;
+  const hmY0 = 74;
+  const hmPitch = 13.2;
+  const hmSize = 10.2;
+
+  for (let col = 0; col < hmCols; col++) {
+    const srcCol = minCol + col;
+    for (let row = 0; row < 7; row++) {
+      const op = cellMap.get(`${srcCol},${row}`) ?? 0.1;
+      const x = (hmX0 + col * hmPitch).toFixed(1);
+      const y = (hmY0 + row * hmPitch).toFixed(1);
+      let lvl = 0;
+      if (op > 0.85) lvl = 4;
+      else if (op > 0.65) lvl = 3;
+      else if (op > 0.35) lvl = 2;
+      else if (op > 0.18) lvl = 1;
+      const fill = t.levels[lvl];
+      const delay = ((col * 0.04 + row * 0.03)).toFixed(2);
+      const cls = lvl > 0 ? ` class="sq" style="animation-delay:${delay}s"` : "";
+      hmSquares.push(`<rect x="${x}" y="${y}" width="${hmSize}" height="${hmSize}" rx="2" fill="${fill}"${cls}/>`);
+    }
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="LeetCode DSA Progress — ${lc.total} solved">
+  <style>
+    @keyframes lcPop {
+      0%, 58% { opacity: 1; transform: scale(1); }
+      68%, 74% { opacity: 0.25; transform: scale(0.74); }
+      86% { opacity: 1; transform: scale(1.08); }
+      92%, 100% { opacity: 1; transform: scale(1); }
+    }
+    .sq {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: lcPop 8.5s ease-in-out infinite both;
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
+  ${renderHeader(t, "leetcode", `dsa · ${lc.username}`, `Rank ${lc.rank}`)}
+  <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
+  ${ringSquares.join("")}
+  <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="${t.text}" font-size="24" font-weight="800" font-family="${FONT_MONO}">${lc.total}</text>
+  <text x="${cx}" y="${cy + 20}" text-anchor="middle" fill="${t.muted}" font-size="10.5" font-family="${FONT_MONO}">solved</text>
+  ${diffRows}
+  <line x1="422" y1="54" x2="422" y2="${H - 20}" stroke="${t.border}" stroke-width="1"/>
+  <text x="${hmX0}" y="63" fill="${t.muted}" font-size="10.5" font-family="${FONT_MONO}">recent 28w submissions</text>
+  ${hmSquares.join("")}
 </svg>`;
 }
 
@@ -1105,9 +1387,9 @@ function buildProjectsSvg(data, mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pinned Projects">
   <style>
     @keyframes cardBuild {
-      0% { opacity: 0.85; transform: translateY(3px); }
-      18%, 78% { opacity: 1; transform: translateY(0); }
-      92%, 100% { opacity: 0.85; transform: translateY(3px); }
+      0%, 58% { opacity: 1; transform: translateY(0); }
+      68%, 74% { opacity: 0.85; transform: translateY(3px); }
+      90%, 100% { opacity: 1; transform: translateY(0); }
     }
     @keyframes dotPulse {
       0%, 100% { opacity: 0.3; transform: scale(0.75); }
@@ -1149,9 +1431,9 @@ function buildFooterSvg(mode) {
       50%, 100% { opacity: 0; }
     }
     @keyframes outFade {
-      0%, 24% { opacity: 0.15; }
-      32%, 82% { opacity: 1; }
-      94%, 100% { opacity: 0.15; }
+      0%, 58% { opacity: 1; }
+      68%, 74% { opacity: 0.45; }
+      88%, 100% { opacity: 1; }
     }
     .cursor { animation: blinkSq 0.9s step-end infinite; }
     .out { animation: outFade 8s ease-in-out infinite; }
@@ -1197,6 +1479,8 @@ async function main() {
     "stats-languages-light.svg": buildStatsAndLanguagesSvg(data, "light"),
     "streak-dark.svg": buildStreakSvg(data, "dark"),
     "streak-light.svg": buildStreakSvg(data, "light"),
+    "leetcode-dark.svg": buildLeetCodeSvg(data, "dark"),
+    "leetcode-light.svg": buildLeetCodeSvg(data, "light"),
     "projects-dark.svg": buildProjectsSvg(data, "dark"),
     "projects-light.svg": buildProjectsSvg(data, "light"),
     "social-linkedin-dark.svg": buildSocialBadgeSvg("LinkedIn", socialIcons.linkedin, "dark"),

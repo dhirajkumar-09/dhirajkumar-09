@@ -77,8 +77,18 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/streak-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/streak-light.svg" />
-  <img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/streak-dark.svg" alt="52-week GitHub Contribution Heatmap and Streak" />
+  <img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/streak-dark.svg" alt="52-week GitHub Contribution Snake Heatmap and Streak" />
 </picture>
+
+<br/>
+
+<a href="https://leetcode.com/u/dhirajku0023/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/leetcode-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/leetcode-light.svg" />
+    <img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/leetcode-dark.svg" alt="LeetCode DSA Progress" />
+  </picture>
+</a>
 
 <br/>
 
@@ -90,7 +100,9 @@
   </picture>
 </a>
 
-<br/>
+<sub>`open →` <a href="https://github.com/dhirajkumar-09/EduForge">EduForge</a> · <a href="https://github.com/dhirajkumar-09/Stadium-Command-">Stadium-Command-</a> · <a href="https://github.com/dhirajkumar-09/DARPAN_Sathi">DARPAN_Sathi</a> · <a href="https://github.com/dhirajkumar-09/LeetCode-Solutions">LeetCode-Solutions</a></sub>
+
+<br/><br/>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/footer-dark.svg" />
