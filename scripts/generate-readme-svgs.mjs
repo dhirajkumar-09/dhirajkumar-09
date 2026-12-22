@@ -23,7 +23,7 @@ const THEMES = {
     barColors: ["#591316", "#78171b", "#961b20", "#b52026", "#d2262c", "#e82d34", "#ff3b3b", "#ff5c5c"],
     waffleColors: ["#ff3b3b", "#cc252c", "#ff7a7a", "#f0f3f6", "#8a1a1f", "#64748b"],
     accent: "#ff3b3b",
-    accentBright: "#ff6666",
+    accentBright: "#ff6e6e",
     pillBg: "#1a202b",
     monoInvert: "#f3f4f6",
   },
@@ -191,7 +191,6 @@ function decodePng(buf) {
 }
 
 function buildPortraitMatrix(png, gridSize = 32) {
-  // Tight portrait crop on head, hair, glasses, beard, and collar
   const cropX0 = Math.floor(png.width * 0.25);
   const cropX1 = Math.floor(png.width * 0.75);
   const cropY0 = Math.floor(png.height * 0.04);
@@ -234,14 +233,12 @@ function buildPortraitMatrix(png, gridSize = 32) {
       if (isStudioBg) {
         level = 0;
       } else if (warmth > 0.045 || lum > 0.30) {
-        // High-contrast skin & facial highlights (levels 2..5)
         const score = Math.min(1, Math.max(0, (lum - 0.14) * 1.55 + warmth * 0.5));
         if (score > 0.72) level = 5;
         else if (score > 0.50) level = 4;
         else if (score > 0.30) level = 3;
         else level = 2;
       } else {
-        // Hair, glasses rims, pupils, beard, collar
         if (lum < 0.075) level = 1;
         else if (lum < 0.19) level = 2;
         else level = 3;
@@ -331,16 +328,39 @@ function fmtMonthYear(iso) {
 }
 
 async function gatherGitHubData() {
-  const user = await fetchJson(`https://api.github.com/users/${USERNAME}`);
-  const repos = await fetchJson(`https://api.github.com/users/${USERNAME}/repos?sort=updated&per_page=100`);
-  const ownRepos = repos.filter((r) => !r.fork);
-  const avatarBuf = Buffer.from(await (await fetch(`${user.avatar_url}&s=128`)).arrayBuffer());
-  const avatarPng = decodePng(avatarBuf);
+  let user = { avatar_url: "https://avatars.githubusercontent.com/u/263217583?v=4", public_repos: 32 };
+  let ownRepos = [];
+  try {
+    user = await fetchJson(`https://api.github.com/users/${USERNAME}`);
+    const repos = await fetchJson(`https://api.github.com/users/${USERNAME}/repos?sort=updated&per_page=100`);
+    ownRepos = repos.filter((r) => !r.fork);
+  } catch {
+    // Unauthenticated API rate-limit fallback (use direct avatar CDN + profile HTML)
+    try {
+      const profileHtml = await fetchText(`https://github.com/${USERNAME}`);
+      const repoCountMatch = profileHtml.match(/Repositories[\s\S]*?<span[^>]*class="Counter"[^>]*>(\d+)<\/span>/);
+      if (repoCountMatch) user.public_repos = Number(repoCountMatch[1]);
+    } catch {
+      // Keep fallback
+    }
+  }
+  let avatarPng;
+  try {
+    const avatarBuf = Buffer.from(await (await fetch(`${user.avatar_url}&s=256`, { headers: { Accept: "image/png" } })).arrayBuffer());
+    if (avatarBuf.subarray(0, 8).toString("hex") === "89504e470d0a1a0a") {
+      avatarPng = decodePng(avatarBuf);
+    }
+  } catch {
+    // Fall back to cached PNG below
+  }
+  if (!avatarPng) {
+    avatarPng = decodePng(fs.readFileSync(path.resolve("assets/avatar.png")));
+  }
 
-  let commits = 681;
+  let commits = 827;
   let prs = 37;
   let issues = 42;
-  let totalStars = ownRepos.reduce((s, r) => s + r.stargazers_count, 0);
+  let totalStars = ownRepos.length ? ownRepos.reduce((s, r) => s + r.stargazers_count, 0) : 19;
   let calendarDays = [];
   let totalContribs = 0;
 
@@ -435,16 +455,14 @@ async function gatherGitHubData() {
       if (typeof prSearch.total_count === "number") prs = prSearch.total_count;
       if (typeof issueSearch.total_count === "number") issues = issueSearch.total_count;
     } catch {
-      // Fallback
+      // Keep fallback
     }
     try {
       const statsSvg = await fetchText(`https://github-readme-stats.vercel.app/api?username=${USERNAME}&count_private=true`);
       const cm = statsSvg.match(/Total Commits[^:]*:\s*(\d+)/);
-      const sm = statsSvg.match(/Total Stars Earned:\s*(\d+)/);
-      if (cm) commits = Number(cm[1]);
-      if (sm) totalStars = Math.max(totalStars, Number(sm[1]));
+      if (cm) commits = Math.max(commits, Number(cm[1]));
     } catch {
-      // Fallback
+      // Keep fallback
     }
   }
 
@@ -520,11 +538,11 @@ async function gatherGitHubData() {
     languages: languages.length
       ? languages
       : [
-          { name: "JavaScript", pct: 56.9 },
-          { name: "Python", pct: 17.7 },
-          { name: "TypeScript", pct: 13.9 },
+          { name: "JavaScript", pct: 57.5 },
+          { name: "Python", pct: 17.4 },
+          { name: "TypeScript", pct: 13.7 },
           { name: "HTML/CSS", pct: 6.0 },
-          { name: "Java", pct: 4.3 },
+          { name: "Java", pct: 4.2 },
           { name: "C++", pct: 1.0 },
         ],
     calendarDays,
@@ -537,8 +555,6 @@ async function gatherGitHubData() {
 }
 
 // ---------- SVG Card Builders ----------
-// Keyframes start at full visibility (0%..58% hold), clear cleanly (58%..68%),
-// then rebuild progressively square-by-square (74%..94%) so initial render is always vivid.
 
 function renderHeader(t, title, cmd = "", rightBadge = "") {
   return `
@@ -559,16 +575,23 @@ function buildHeroSvg(data, mode) {
   const pX0 = 24;
   const pY0 = 22;
 
+  // Diagonal wave + staggered pixel assembly right from t=0 over an active 8s loop
   const portraitSquares = [];
   for (let y = 0; y < portrait.length; y++) {
     for (let x = 0; x < portrait[y].length; x++) {
       const lvl = portrait[y][x];
       const fill = t.portraitLevels[lvl];
-      const delay = (((x * 7 + y * 11) % 24) * 0.08).toFixed(2);
-      const cls = lvl === 0 ? "" : ` class="sq" style="animation-delay:${delay}s"`;
-      portraitSquares.push(
-        `<rect x="${pX0 + x * pitch}" y="${pY0 + y * pitch}" width="${cell}" height="${cell}" rx="1.4" fill="${fill}"${cls}/>`
-      );
+      if (lvl === 0) {
+        portraitSquares.push(
+          `<rect x="${pX0 + x * pitch}" y="${pY0 + y * pitch}" width="${cell}" height="${cell}" rx="1.4" fill="${fill}"/>`
+        );
+      } else {
+        const delay = (((x + y) * 0.025 + ((x * 7 + y * 11) % 9) * 0.04)).toFixed(2);
+        const cls = lvl >= 4 ? "sq hi" : "sq";
+        portraitSquares.push(
+          `<rect x="${pX0 + x * pitch}" y="${pY0 + y * pitch}" width="${cell}" height="${cell}" rx="1.4" fill="${fill}" class="${cls}" style="animation-delay:${delay}s"/>`
+        );
+      }
     }
   }
 
@@ -598,14 +621,15 @@ function buildHeroSvg(data, mode) {
       const x = nX0 + c * nPitch;
       const y = nY0 + r * nPitch;
       if (litMap.has(`${c},${r}`)) {
-        const delay = (((c * 3 + r * 5) % 22) * 0.08).toFixed(2);
+        const delay = (c * 0.035 + r * 0.03).toFixed(2);
         const shade = (c + r) % 4 === 0 ? t.accentBright : t.accent;
         nameSquares.push(
-          `<rect x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2" fill="${shade}" class="sq" style="animation-delay:${delay}s"/>`
+          `<rect x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2" fill="${shade}" class="nSq" style="animation-delay:${delay}s"/>`
         );
       } else {
+        const bgDelay = (((c * 5 + r * 3) % 16) * 0.25).toFixed(2);
         nameSquares.push(
-          `<rect x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2" fill="${t.emptySq}" opacity="0.75"/>`
+          `<rect x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2" fill="${t.emptySq}" class="bgSq" style="animation-delay:${bgDelay}s"/>`
         );
       }
     }
@@ -613,30 +637,68 @@ function buildHeroSvg(data, mode) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dhiraj Kumar — contribution square hero banner">
   <style>
-    @keyframes sqBuild {
-      0%, 56% { opacity: 1; transform: scale(1); }
-      65%, 74% { opacity: 0.1; transform: scale(0.74); }
-      90%, 100% { opacity: 1; transform: scale(1); }
+    @keyframes sqWave {
+      0% { opacity: 0.14; transform: scale(0.68); }
+      18% { opacity: 1; transform: scale(1.06); }
+      24%, 74% { opacity: 1; transform: scale(1); }
+      86%, 94% { opacity: 0.14; transform: scale(0.68); }
+      100% { opacity: 0.14; transform: scale(0.68); }
+    }
+    @keyframes nameWave {
+      0% { opacity: 0.16; transform: scale(0.66); filter: brightness(0.9); }
+      18% { opacity: 1; transform: scale(1.08); filter: brightness(1.25); }
+      26%, 72% { opacity: 1; transform: scale(1); filter: brightness(1); }
+      86%, 95% { opacity: 0.16; transform: scale(0.66); }
+      100% { opacity: 0.16; transform: scale(0.66); }
+    }
+    @keyframes shimmerBg {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.9; }
     }
     @keyframes pulseDot {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.82); }
+    }
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
     }
     .sq {
       transform-box: fill-box;
       transform-origin: center;
-      animation: sqBuild 12s ease-in-out infinite both;
+      animation: sqWave 8s ease-in-out infinite both;
     }
-    .live { animation: pulseDot 1.8s ease-in-out infinite; }
+    .nSq {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nameWave 8s ease-in-out infinite both;
+    }
+    .bgSq { animation: shimmerBg 4s ease-in-out infinite; }
+    .live {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+    .cur { animation: cursorBlink 1s step-end infinite; }
   </style>
+  <defs>
+    <clipPath id="subReveal">
+      <rect x="${nX0 + 13}" y="168" width="520" height="26">
+        <animate attributeName="width" values="520;520;0;520" keyTimes="0;0.62;0.70;0.88" dur="8s" repeatCount="indefinite"/>
+      </rect>
+    </clipPath>
+  </defs>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
   <rect x="${pX0 - 4}" y="${pY0 - 4}" width="${gridN * pitch + 7}" height="${gridN * pitch + 7}" rx="8" fill="${t.subCardBg}" stroke="${t.subBorder}"/>
   ${portraitSquares.join("\n  ")}
   ${nameSquares.join("\n  ")}
   <g>
-    <text x="${nX0 + 13}" y="185" fill="${t.text}" font-size="14.5" font-weight="700" font-family="${FONT_MONO}">Dhiraj Kumar · CSE (IoT) · Full-Stack &amp; AI Developer</text>
+    <g clip-path="url(#subReveal)">
+      <text x="${nX0 + 13}" y="185" fill="${t.text}" font-size="14.5" font-weight="700" font-family="${FONT_MONO}">Dhiraj Kumar · CSE (IoT) · Full-Stack &amp; AI Developer</text>
+    </g>
     <rect x="${nX0 + 13}" y="205" width="9" height="9" rx="2" fill="${t.accent}" class="live"/>
     <text x="${nX0 + 30}" y="213.5" fill="${t.muted}" font-size="12.5" font-family="${FONT_MONO}">Patna, India · Building software &amp; solving DSA daily</text>
+    <rect x="${nX0 + 392}" y="203" width="7" height="12" rx="1.5" fill="${t.accent}" class="cur"/>
     <rect x="${nX0 + 13}" y="229" width="154" height="22" rx="5" fill="${t.pillBg}" stroke="${t.accentBorder}"/>
     <text x="${nX0 + 90}" y="243.5" text-anchor="middle" fill="${t.accentBright}" font-size="11" font-weight="700" font-family="${FONT_MONO}">OPEN TO COLLABORATE</text>
     <rect x="${nX0 + 177}" y="229" width="166" height="22" rx="5" fill="${t.pillBg}" stroke="${t.subBorder}"/>
@@ -667,12 +729,16 @@ function buildAboutSvg(data, mode) {
   const rows = commits
     .map((c, i) => {
       const y = startY + i * gapY;
-      const delay = (i * 0.18).toFixed(2);
+      const delay = (i * 0.16).toFixed(2);
       const isHead = i === 0;
       const branchWidth = c.branch ? 98 : 0;
       const msgX = 114 + branchWidth;
+      const ripple = isHead
+        ? `<circle cx="${lineX}" cy="${y - 4}" r="4.5" fill="none" stroke="${t.accentBright}" stroke-width="1.5" class="ripple"/>`
+        : "";
       return `
   <g class="row" style="animation-delay:${delay}s">
+    ${ripple}
     <circle cx="${lineX}" cy="${y - 4}" r="4.5" fill="${isHead ? t.accentBright : t.accent}" stroke="${t.cardBg}" stroke-width="1.5"/>
     <text x="52" y="${y}" fill="${t.accentBright}" font-size="12" font-weight="600" font-family="${FONT_MONO}">${c.hash}</text>
     ${isHead ? `<text x="110" y="${y}" fill="${t.accent}" font-size="12" font-weight="700" font-family="${FONT_MONO}">${esc(c.branch)}</text>` : ""}
@@ -685,17 +751,26 @@ function buildAboutSvg(data, mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="About Dhiraj Kumar — git log graph">
   <style>
     @keyframes rowBuild {
-      0%, 58% { opacity: 1; transform: translateX(0); }
-      68%, 74% { opacity: 0.18; transform: translateX(-5px); }
-      90%, 100% { opacity: 1; transform: translateX(0); }
+      0% { opacity: 0.15; transform: translateX(-8px); }
+      18%, 78% { opacity: 1; transform: translateX(0); }
+      92%, 100% { opacity: 0.15; transform: translateX(-8px); }
     }
     @keyframes branchGrow {
-      0%, 58% { stroke-dashoffset: 0; }
-      68%, 74% { stroke-dashoffset: 200; }
-      90%, 100% { stroke-dashoffset: 0; }
+      0% { stroke-dashoffset: 200; }
+      26%, 78% { stroke-dashoffset: 0; }
+      92%, 100% { stroke-dashoffset: 200; }
     }
-    .row { animation: rowBuild 12s ease-in-out infinite both; }
-    .branch { stroke-dasharray: 200; animation: branchGrow 12s ease-in-out infinite both; }
+    @keyframes ping {
+      0% { transform: scale(1); opacity: 0.85; }
+      70%, 100% { transform: scale(2.4); opacity: 0; }
+    }
+    .row { animation: rowBuild 8.5s ease-in-out infinite both; }
+    .branch { stroke-dasharray: 200; animation: branchGrow 8.5s ease-in-out infinite both; }
+    .ripple {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ping 2s ease-out infinite;
+    }
   </style>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
   ${renderHeader(t, "about", "git log --graph")}
@@ -734,10 +809,10 @@ function buildStackSvg(mode) {
       const row = Math.floor(idx / 8);
       const x = 38 + col * 98;
       const y = 62 + row * 82;
-      const delay = (col * 0.09 + row * 0.2).toFixed(2);
+      const delay = ((col + row) * 0.09).toFixed(2);
       return `
   <g class="tile" style="animation-delay:${delay}s">
-    <rect x="${x + 14}" y="${y}" width="44" height="44" rx="9" fill="${t.tileBg}" stroke="${t.subBorder}"/>
+    <rect x="${x + 14}" y="${y}" width="44" height="44" rx="9" fill="${t.tileBg}" stroke="${t.subBorder}" class="tbox" style="animation-delay:${delay}s"/>
     <svg x="${x + 24}" y="${y + 10}" width="24" height="24" viewBox="0 0 24 24">${it.path}</svg>
     <text x="${x + 36}" y="${y + 60}" text-anchor="middle" fill="${t.muted}" font-size="11" font-family="${FONT_MONO}">${esc(it.name)}</text>
   </g>`;
@@ -747,15 +822,21 @@ function buildStackSvg(mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tech stack — 16 technologies">
   <style>
     @keyframes tilePop {
-      0%, 58% { opacity: 1; transform: scale(1); }
-      67%, 74% { opacity: 0.14; transform: scale(0.84); }
-      90%, 100% { opacity: 1; transform: scale(1); }
+      0% { opacity: 0.16; transform: translateY(6px) scale(0.8); }
+      18% { opacity: 1; transform: translateY(-2px) scale(1.05); }
+      24%, 76% { opacity: 1; transform: translateY(0) scale(1); }
+      90%, 100% { opacity: 0.16; transform: translateY(6px) scale(0.8); }
+    }
+    @keyframes borderGlow {
+      0%, 30%, 70%, 100% { stroke: ${t.subBorder}; }
+      48% { stroke: ${t.accentBorder}; }
     }
     .tile {
       transform-box: fill-box;
       transform-origin: center;
-      animation: tilePop 12s ease-in-out infinite both;
+      animation: tilePop 8.5s ease-in-out infinite both;
     }
+    .tbox { animation: borderGlow 8.5s ease-in-out infinite both; }
   </style>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
   ${renderHeader(t, "stack", "ls ~/stack | wc -l", "16")}
@@ -795,11 +876,12 @@ function buildStatsAndLanguagesSvg(data, mode) {
       for (let b = 0; b < bricksCount; b++) {
         const by = baseBottomY - (b + 1) * brickH - b * brickGap;
         const cIdx = Math.min(t.barColors.length - 1, Math.floor((b / Math.max(1, bricksCount - 1)) * (t.barColors.length - 1)));
-        const delay = (i * 0.1 + b * 0.07).toFixed(2);
-        bricks += `<rect x="${bx}" y="${by}" width="${barW}" height="${brickH}" rx="2" fill="${t.barColors[cIdx]}" class="sq" style="animation-delay:${delay}s"/>`;
+        const delay = (i * 0.12 + b * 0.065).toFixed(2);
+        const cls = b === bricksCount - 1 ? "sq top" : "sq";
+        bricks += `<rect x="${bx}" y="${by}" width="${barW}" height="${brickH}" rx="2" fill="${t.barColors[cIdx]}" class="${cls}" style="animation-delay:${delay}s"/>`;
       }
       const topLabelY = baseBottomY - bricksCount * (brickH + brickGap) - 7;
-      const valDelay = (i * 0.1 + bricksCount * 0.07).toFixed(2);
+      const valDelay = (i * 0.12 + bricksCount * 0.065).toFixed(2);
       return `
       ${bricks}
       <text x="${bx + barW / 2}" y="${topLabelY}" text-anchor="middle" fill="${t.text}" font-size="13" font-weight="700" font-family="${FONT_MONO}" class="sq" style="animation-delay:${valDelay}s">${m.val.toLocaleString("en-US")}</text>
@@ -836,7 +918,7 @@ function buildStatsAndLanguagesSvg(data, mode) {
       const row = Math.floor(idx / 10);
       const x = wX0 + col * wPitch;
       const y = wY0 + row * wPitch;
-      const delay = ((idx % 20) * 0.07).toFixed(2);
+      const delay = ((col + row) * 0.055).toFixed(2);
       return `<rect x="${x}" y="${y}" width="${wSize}" height="${wSize}" rx="3" fill="${color}" class="sq" style="animation-delay:${delay}s"/>`;
     })
     .join("");
@@ -856,14 +938,15 @@ function buildStatsAndLanguagesSvg(data, mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="GitHub Stats and Top Languages">
   <style>
     @keyframes sqIn {
-      0%, 58% { opacity: 1; transform: scale(1); }
-      67%, 74% { opacity: 0.12; transform: scale(0.8); }
-      90%, 100% { opacity: 1; transform: scale(1); }
+      0% { opacity: 0.14; transform: scale(0.65); }
+      18% { opacity: 1; transform: scale(1.07); }
+      26%, 75% { opacity: 1; transform: scale(1); }
+      89%, 100% { opacity: 0.14; transform: scale(0.65); }
     }
     .sq {
       transform-box: fill-box;
       transform-origin: center;
-      animation: sqIn 12s ease-in-out infinite both;
+      animation: sqIn 8.5s ease-in-out infinite both;
     }
   </style>
   <rect x="0.5" y="0.5" width="${leftW - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
@@ -925,9 +1008,12 @@ function buildStreakSvg(data, mode) {
       const x = (gridX0 + w * pitch).toFixed(1);
       const y = (gridY0 + d * pitch).toFixed(1);
       const fill = t.levels[Math.min(4, Math.max(0, entry.level))];
-      const delay = ((w * 0.03 + d * 0.025)).toFixed(2);
-      const cls = entry.level > 0 ? ` class="sq" style="animation-delay:${delay}s"` : "";
-      squares.push(`<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2" fill="${fill}"${cls}/>`);
+      if (entry.level > 0) {
+        const delay = (w * 0.03 + d * 0.025).toFixed(2);
+        squares.push(`<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2" fill="${fill}" class="sq" style="animation-delay:${delay}s"/>`);
+      } else {
+        squares.push(`<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2" fill="${fill}"/>`);
+      }
     }
   }
 
@@ -938,11 +1024,21 @@ function buildStreakSvg(data, mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="GitHub Contribution Heatmap and Streak">
   <style>
     @keyframes sweepSq {
-      0%, 58% { opacity: 1; }
-      67%, 74% { opacity: 0.16; }
-      90%, 100% { opacity: 1; }
+      0% { opacity: 0.14; transform: scale(0.65); }
+      18% { opacity: 1; transform: scale(1.1); }
+      26%, 76% { opacity: 1; transform: scale(1); }
+      90%, 100% { opacity: 0.14; transform: scale(0.65); }
     }
-    .sq { animation: sweepSq 12s ease-in-out infinite both; }
+    @keyframes streakGlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+    .sq {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sweepSq 8.5s ease-in-out infinite both;
+    }
+    .glow { animation: streakGlow 2.4s ease-in-out infinite; }
   </style>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
   ${renderHeader(t, "streak", "contributions · 52w", rangeStr)}
@@ -958,7 +1054,7 @@ function buildStreakSvg(data, mode) {
     <text x="${statX}" y="80" fill="${t.text}" font-size="22" font-weight="800" font-family="${FONT_MONO}">${s.total.toLocaleString("en-US")}</text>
     <text x="${statX}" y="96" fill="${t.muted}" font-size="10.5" font-family="${FONT_MONO}">total contributions</text>
 
-    <text x="${statX}" y="132" fill="${t.accentBright}" font-size="20" font-weight="800" font-family="${FONT_MONO}">${s.current} days</text>
+    <text x="${statX}" y="132" fill="${t.accentBright}" font-size="20" font-weight="800" font-family="${FONT_MONO}" class="glow">${s.current} days</text>
     <text x="${statX}" y="148" fill="${t.muted}" font-size="10.5" font-family="${FONT_MONO}">current · ${esc(fmtShortDate(s.currentStart))}–${esc(fmtShortDate(s.currentEnd))}</text>
 
     <text x="${statX}" y="182" fill="${t.text}" font-size="18" font-weight="700" font-family="${FONT_MONO}">${s.longest} days</text>
@@ -980,13 +1076,13 @@ function buildProjectsSvg(data, mode) {
       const y = 56 + row * 116;
       const cw = 392;
       const ch = 104;
-      const delay = (idx * 0.14).toFixed(2);
+      const delay = (idx * 0.16).toFixed(2);
       const lines = wrapLines(p.desc, 48, 2);
 
       const sqAccent = `
-      <rect x="${x + cw - 34}" y="${y + 14}" width="6" height="6" rx="1.2" fill="${t.levels[2]}"/>
-      <rect x="${x + cw - 25}" y="${y + 14}" width="6" height="6" rx="1.2" fill="${t.levels[3]}"/>
-      <rect x="${x + cw - 16}" y="${y + 14}" width="6" height="6" rx="1.2" fill="${t.accent}"/>`;
+      <rect x="${x + cw - 34}" y="${y + 14}" width="6" height="6" rx="1.2" fill="${t.levels[2]}" class="dot" style="animation-delay:${(idx * 0.2).toFixed(2)}s"/>
+      <rect x="${x + cw - 25}" y="${y + 14}" width="6" height="6" rx="1.2" fill="${t.levels[3]}" class="dot" style="animation-delay:${(idx * 0.2 + 0.25).toFixed(2)}s"/>
+      <rect x="${x + cw - 16}" y="${y + 14}" width="6" height="6" rx="1.2" fill="${t.accent}" class="dot" style="animation-delay:${(idx * 0.2 + 0.5).toFixed(2)}s"/>`;
 
       return `
   <g class="pcard" style="animation-delay:${delay}s">
@@ -1009,11 +1105,20 @@ function buildProjectsSvg(data, mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pinned Projects">
   <style>
     @keyframes cardBuild {
-      0%, 58% { opacity: 1; transform: translateY(0); }
-      67%, 74% { opacity: 0.2; transform: translateY(4px); }
-      90%, 100% { opacity: 1; transform: translateY(0); }
+      0% { opacity: 0.2; transform: translateY(6px); }
+      18%, 78% { opacity: 1; transform: translateY(0); }
+      92%, 100% { opacity: 0.2; transform: translateY(6px); }
     }
-    .pcard { animation: cardBuild 12s ease-in-out infinite both; }
+    @keyframes dotPulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .pcard { animation: cardBuild 8.5s ease-in-out infinite both; }
+    .dot {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: dotPulse 1.5s ease-in-out infinite;
+    }
   </style>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
   ${renderHeader(t, "projects", "gh repo list --pinned", "4 pinned")}
@@ -1024,12 +1129,12 @@ function buildProjectsSvg(data, mode) {
 
 function buildSocialBadgeSvg(label, iconPath, mode) {
   const t = THEMES[mode];
-  const w = Math.max(106, 46 + label.length * 8.2);
-  const h = 32;
+  const w = Math.max(100, 44 + label.length * 7.8);
+  const h = 28;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">
-  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="7" fill="${t.cardBg}" stroke="${t.border}"/>
-  <svg x="12" y="8" width="16" height="16" viewBox="0 0 24 24">${iconPath(t)}</svg>
-  <text x="35" y="20" fill="${t.text}" font-size="12" font-weight="600" font-family="${FONT_MONO}">${esc(label)}</text>
+  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="6" fill="${t.cardBg}" stroke="${t.border}"/>
+  <svg x="10" y="6.5" width="15" height="15" viewBox="0 0 24 24">${iconPath(t)}</svg>
+  <text x="32" y="18" fill="${t.text}" font-size="11.5" font-weight="600" font-family="${FONT_MONO}">${esc(label)}</text>
 </svg>`;
 }
 
@@ -1043,13 +1148,30 @@ function buildFooterSvg(mode) {
       0%, 49% { opacity: 1; }
       50%, 100% { opacity: 0; }
     }
-    .cursor { animation: blinkSq 1s step-end infinite; }
+    @keyframes outFade {
+      0%, 24% { opacity: 0.15; }
+      32%, 82% { opacity: 1; }
+      94%, 100% { opacity: 0.15; }
+    }
+    .cursor { animation: blinkSq 0.9s step-end infinite; }
+    .out { animation: outFade 8s ease-in-out infinite; }
   </style>
+  <defs>
+    <clipPath id="cmdType">
+      <rect x="38" y="12" width="172" height="24">
+        <animate attributeName="width" values="172;172;0;172" keyTimes="0;0.62;0.70;0.88" dur="8s" repeatCount="indefinite"/>
+      </rect>
+    </clipPath>
+  </defs>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
   <text x="24" y="29" fill="${t.accent}" font-size="13.5" font-weight="700" font-family="${FONT_MONO}">$</text>
-  <text x="39" y="29" fill="${t.text}" font-size="13.5" font-weight="600" font-family="${FONT_MONO}">git push origin main</text>
-  <rect x="210" y="18" width="8" height="13" rx="1.5" fill="${t.accent}" class="cursor"/>
-  <text x="24" y="50" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">To github.com:${USERNAME}/${USERNAME}.git · main -&gt; main · built with contribution squares</text>
+  <g clip-path="url(#cmdType)">
+    <text x="39" y="29" fill="${t.text}" font-size="13.5" font-weight="600" font-family="${FONT_MONO}">git push origin main</text>
+  </g>
+  <rect x="210" y="18" width="8" height="13" rx="1.5" fill="${t.accent}" class="cursor">
+    <animate attributeName="x" values="210;210;42;210" keyTimes="0;0.62;0.70;0.88" dur="8s" repeatCount="indefinite"/>
+  </rect>
+  <text x="24" y="50" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}" class="out">To github.com:${USERNAME}/${USERNAME}.git · main -&gt; main · built with contribution squares</text>
 </svg>`;
 }
 

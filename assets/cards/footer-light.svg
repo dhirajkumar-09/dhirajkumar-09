@@ -4,11 +4,28 @@
       0%, 49% { opacity: 1; }
       50%, 100% { opacity: 0; }
     }
-    .cursor { animation: blinkSq 1s step-end infinite; }
+    @keyframes outFade {
+      0%, 24% { opacity: 0.15; }
+      32%, 82% { opacity: 1; }
+      94%, 100% { opacity: 0.15; }
+    }
+    .cursor { animation: blinkSq 0.9s step-end infinite; }
+    .out { animation: outFade 8s ease-in-out infinite; }
   </style>
+  <defs>
+    <clipPath id="cmdType">
+      <rect x="38" y="12" width="172" height="24">
+        <animate attributeName="width" values="172;172;0;172" keyTimes="0;0.62;0.70;0.88" dur="8s" repeatCount="indefinite"/>
+      </rect>
+    </clipPath>
+  </defs>
   <rect x="0.5" y="0.5" width="839" height="67" rx="12" fill="#ffffff" stroke="#e2e5ea"/>
   <text x="24" y="29" fill="#dc2626" font-size="13.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">$</text>
-  <text x="39" y="29" fill="#111827" font-size="13.5" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">git push origin main</text>
-  <rect x="210" y="18" width="8" height="13" rx="1.5" fill="#dc2626" class="cursor"/>
-  <text x="24" y="50" fill="#4b5563" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">To github.com:dhirajkumar-09/dhirajkumar-09.git · main -&gt; main · built with contribution squares</text>
+  <g clip-path="url(#cmdType)">
+    <text x="39" y="29" fill="#111827" font-size="13.5" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">git push origin main</text>
+  </g>
+  <rect x="210" y="18" width="8" height="13" rx="1.5" fill="#dc2626" class="cursor">
+    <animate attributeName="x" values="210;210;42;210" keyTimes="0;0.62;0.70;0.88" dur="8s" repeatCount="indefinite"/>
+  </rect>
+  <text x="24" y="50" fill="#4b5563" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" class="out">To github.com:dhirajkumar-09/dhirajkumar-09.git · main -&gt; main · built with contribution squares</text>
 </svg>

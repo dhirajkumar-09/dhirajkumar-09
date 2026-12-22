@@ -1,17 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="264" viewBox="0 0 840 264" role="img" aria-label="About Dhiraj Kumar — git log graph">
   <style>
     @keyframes rowBuild {
-      0%, 58% { opacity: 1; transform: translateX(0); }
-      68%, 74% { opacity: 0.18; transform: translateX(-5px); }
-      90%, 100% { opacity: 1; transform: translateX(0); }
+      0% { opacity: 0.15; transform: translateX(-8px); }
+      18%, 78% { opacity: 1; transform: translateX(0); }
+      92%, 100% { opacity: 0.15; transform: translateX(-8px); }
     }
     @keyframes branchGrow {
-      0%, 58% { stroke-dashoffset: 0; }
-      68%, 74% { stroke-dashoffset: 200; }
-      90%, 100% { stroke-dashoffset: 0; }
+      0% { stroke-dashoffset: 200; }
+      26%, 78% { stroke-dashoffset: 0; }
+      92%, 100% { stroke-dashoffset: 200; }
     }
-    .row { animation: rowBuild 12s ease-in-out infinite both; }
-    .branch { stroke-dasharray: 200; animation: branchGrow 12s ease-in-out infinite both; }
+    @keyframes ping {
+      0% { transform: scale(1); opacity: 0.85; }
+      70%, 100% { transform: scale(2.4); opacity: 0; }
+    }
+    .row { animation: rowBuild 8.5s ease-in-out infinite both; }
+    .branch { stroke-dasharray: 200; animation: branchGrow 8.5s ease-in-out infinite both; }
+    .ripple {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ping 2s ease-out infinite;
+    }
   </style>
   <rect x="0.5" y="0.5" width="839" height="263" rx="12" fill="#ffffff" stroke="#e2e5ea"/>
   
@@ -23,41 +32,47 @@
   <line x1="36" y1="62" x2="36" y2="232" stroke="#dc2626" stroke-width="2" class="branch"/>
   
   <g class="row" style="animation-delay:0.00s">
+    <circle cx="36" cy="62" r="4.5" fill="none" stroke="#ef4444" stroke-width="1.5" class="ripple"/>
     <circle cx="36" cy="62" r="4.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
     <text x="52" y="66" fill="#ef4444" font-size="12" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">a8f3d21</text>
     <text x="110" y="66" fill="#dc2626" font-size="12" font-weight="700" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">(HEAD -&gt; main)</text>
     <text x="212" y="66" fill="#111827" font-size="12.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">shipping EduForge &amp; Stadium Command Centre</text>
     <text x="816" y="66" text-anchor="end" fill="#4b5563" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Today</text>
   </g>
-  <g class="row" style="animation-delay:0.18s">
+  <g class="row" style="animation-delay:0.16s">
+    
     <circle cx="36" cy="96" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
     <text x="52" y="100" fill="#ef4444" font-size="12" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">7c2e109</text>
     
     <text x="114" y="100" fill="#111827" font-size="12.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">holding a 23-day GitHub contribution streak</text>
     <text x="816" y="100" text-anchor="end" fill="#4b5563" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">this week</text>
   </g>
-  <g class="row" style="animation-delay:0.36s">
+  <g class="row" style="animation-delay:0.32s">
+    
     <circle cx="36" cy="130" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
     <text x="52" y="134" fill="#ef4444" font-size="12" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">4b91c04</text>
     
     <text x="114" y="134" fill="#111827" font-size="12.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">solving DSA daily on LeetCode in Python &amp; Java (140+)</text>
     <text x="816" y="134" text-anchor="end" fill="#4b5563" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">daily</text>
   </g>
-  <g class="row" style="animation-delay:0.54s">
+  <g class="row" style="animation-delay:0.48s">
+    
     <circle cx="36" cy="164" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
     <text x="52" y="168" fill="#ef4444" font-size="12" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">9e52a18</text>
     
     <text x="114" y="168" fill="#111827" font-size="12.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">building DARPAN_Sathi &amp; AI-powered student tools</text>
     <text x="816" y="168" text-anchor="end" fill="#4b5563" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">recent</text>
   </g>
-  <g class="row" style="animation-delay:0.72s">
+  <g class="row" style="animation-delay:0.64s">
+    
     <circle cx="36" cy="198" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
     <text x="52" y="202" fill="#ef4444" font-size="12" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">3d18f72</text>
     
     <text x="114" y="202" fill="#111827" font-size="12.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">working with Java, C++, Python, React &amp; TypeScript</text>
     <text x="816" y="202" text-anchor="end" fill="#4b5563" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">2026</text>
   </g>
-  <g class="row" style="animation-delay:0.90s">
+  <g class="row" style="animation-delay:0.80s">
+    
     <circle cx="36" cy="232" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
     <text x="52" y="236" fill="#ef4444" font-size="12" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">1f04e8a</text>
     
