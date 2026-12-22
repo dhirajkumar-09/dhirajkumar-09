@@ -751,9 +751,9 @@ function buildAboutSvg(data, mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="About Dhiraj Kumar — git log graph">
   <style>
     @keyframes rowBuild {
-      0% { opacity: 0.15; transform: translateX(-8px); }
+      0% { opacity: 0.72; transform: translateX(-4px); }
       18%, 78% { opacity: 1; transform: translateX(0); }
-      92%, 100% { opacity: 0.15; transform: translateX(-8px); }
+      92%, 100% { opacity: 0.72; transform: translateX(-4px); }
     }
     @keyframes branchGrow {
       0% { stroke-dashoffset: 200; }
@@ -761,8 +761,8 @@ function buildAboutSvg(data, mode) {
       92%, 100% { stroke-dashoffset: 200; }
     }
     @keyframes ping {
-      0% { transform: scale(1); opacity: 0.85; }
-      70%, 100% { transform: scale(2.4); opacity: 0; }
+      0% { transform: scale(1); opacity: 0.9; }
+      70%, 100% { transform: scale(2.5); opacity: 0; }
     }
     .row { animation: rowBuild 8.5s ease-in-out infinite both; }
     .branch { stroke-dasharray: 200; animation: branchGrow 8.5s ease-in-out infinite both; }
@@ -822,10 +822,10 @@ function buildStackSvg(mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tech stack — 16 technologies">
   <style>
     @keyframes tilePop {
-      0% { opacity: 0.16; transform: translateY(6px) scale(0.8); }
+      0% { opacity: 0.58; transform: translateY(4px) scale(0.9); }
       18% { opacity: 1; transform: translateY(-2px) scale(1.05); }
       24%, 76% { opacity: 1; transform: translateY(0) scale(1); }
-      90%, 100% { opacity: 0.16; transform: translateY(6px) scale(0.8); }
+      90%, 100% { opacity: 0.58; transform: translateY(4px) scale(0.9); }
     }
     @keyframes borderGlow {
       0%, 30%, 70%, 100% { stroke: ${t.subBorder}; }
@@ -884,7 +884,7 @@ function buildStatsAndLanguagesSvg(data, mode) {
       const valDelay = (i * 0.12 + bricksCount * 0.065).toFixed(2);
       return `
       ${bricks}
-      <text x="${bx + barW / 2}" y="${topLabelY}" text-anchor="middle" fill="${t.text}" font-size="13" font-weight="700" font-family="${FONT_MONO}" class="sq" style="animation-delay:${valDelay}s">${m.val.toLocaleString("en-US")}</text>
+      <text x="${bx + barW / 2}" y="${topLabelY}" text-anchor="middle" fill="${t.text}" font-size="13" font-weight="700" font-family="${FONT_MONO}">${m.val.toLocaleString("en-US")}</text>
       <text x="${bx + barW / 2}" y="228" text-anchor="middle" fill="${t.muted}" font-size="11" font-family="${FONT_MONO}">${m.label}</text>`;
     })
     .join("");
@@ -1105,13 +1105,13 @@ function buildProjectsSvg(data, mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pinned Projects">
   <style>
     @keyframes cardBuild {
-      0% { opacity: 0.2; transform: translateY(6px); }
+      0% { opacity: 0.85; transform: translateY(3px); }
       18%, 78% { opacity: 1; transform: translateY(0); }
-      92%, 100% { opacity: 0.2; transform: translateY(6px); }
+      92%, 100% { opacity: 0.85; transform: translateY(3px); }
     }
     @keyframes dotPulse {
-      0%, 100% { opacity: 0.35; transform: scale(0.8); }
-      50% { opacity: 1; transform: scale(1.15); }
+      0%, 100% { opacity: 0.3; transform: scale(0.75); }
+      50% { opacity: 1; transform: scale(1.2); }
     }
     .pcard { animation: cardBuild 8.5s ease-in-out infinite both; }
     .dot {

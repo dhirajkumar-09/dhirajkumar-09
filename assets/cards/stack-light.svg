@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="236" viewBox="0 0 840 236" role="img" aria-label="Tech stack — 16 technologies">
   <style>
     @keyframes tilePop {
-      0% { opacity: 0.16; transform: translateY(6px) scale(0.8); }
+      0% { opacity: 0.58; transform: translateY(4px) scale(0.9); }
       18% { opacity: 1; transform: translateY(-2px) scale(1.05); }
       24%, 76% { opacity: 1; transform: translateY(0) scale(1); }
-      90%, 100% { opacity: 0.16; transform: translateY(6px) scale(0.8); }
+      90%, 100% { opacity: 0.58; transform: translateY(4px) scale(0.9); }
     }
     @keyframes borderGlow {
       0%, 30%, 70%, 100% { stroke: #e5e7eb; }

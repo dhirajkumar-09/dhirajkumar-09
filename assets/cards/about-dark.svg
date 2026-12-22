@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="264" viewBox="0 0 840 264" role="img" aria-label="About Dhiraj Kumar — git log graph">
   <style>
     @keyframes rowBuild {
-      0% { opacity: 0.15; transform: translateX(-8px); }
+      0% { opacity: 0.72; transform: translateX(-4px); }
       18%, 78% { opacity: 1; transform: translateX(0); }
-      92%, 100% { opacity: 0.15; transform: translateX(-8px); }
+      92%, 100% { opacity: 0.72; transform: translateX(-4px); }
     }
     @keyframes branchGrow {
       0% { stroke-dashoffset: 200; }
@@ -11,8 +11,8 @@
       92%, 100% { stroke-dashoffset: 200; }
     }
     @keyframes ping {
-      0% { transform: scale(1); opacity: 0.85; }
-      70%, 100% { transform: scale(2.4); opacity: 0; }
+      0% { transform: scale(1); opacity: 0.9; }
+      70%, 100% { transform: scale(2.5); opacity: 0; }
     }
     .row { animation: rowBuild 8.5s ease-in-out infinite both; }
     .branch { stroke-dasharray: 200; animation: branchGrow 8.5s ease-in-out infinite both; }
