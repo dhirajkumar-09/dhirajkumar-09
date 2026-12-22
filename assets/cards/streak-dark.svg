@@ -27,7 +27,7 @@
 
   <line x1="656" y1="54" x2="656" y2="208" stroke="#252a34" stroke-width="1"/>
   <g>
-    <text x="672" y="82" fill="#f3f4f6" font-size="22" font-weight="800" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">940</text>
+    <text x="672" y="82" fill="#f3f4f6" font-size="22" font-weight="800" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">939</text>
     <text x="672" y="98" fill="#9ca3af" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">total contributions</text>
 
     <text x="672" y="136" fill="#ff6e6e" font-size="20" font-weight="800" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" class="glow">23 days</text>
