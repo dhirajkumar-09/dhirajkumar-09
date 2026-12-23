@@ -98,60 +98,13 @@ function project3D([x, y, z], ax, ay, az, cx, cy, scale) {
   return [cx + x3 * scale * dist, cy + y3 * scale * dist, z2, dist];
 }
 
-function build3DCubesMarkup(t, boxX, boxY, boxSize) {
+function build3DGlobeMarkup(t, boxX, boxY, boxSize) {
   const cx = boxX + boxSize / 2;
   const cy = boxY + boxSize / 2;
-  const verts = [
-    [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
-    [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
-  ];
-  const faces = [
-    [0, 1, 2, 3], [4, 5, 6, 7],
-    [0, 1, 5, 4], [2, 3, 7, 6],
-    [0, 3, 7, 4], [1, 2, 6, 5],
-  ];
-  const edges = [
-    [0, 1], [1, 2], [2, 3], [3, 0],
-    [4, 5], [5, 6], [6, 7], [7, 4],
-    [0, 4], [1, 5], [2, 6], [3, 7],
-  ];
+  const N = 36;
+  const dur = "8.5s";
 
-  const N = 32;
-  const dur = "7s";
-
-  // Outer rotating cube frames + inner counter-rotating cube frames
-  const outerFacePts = faces.map(() => []);
-  const innerFacePts = faces.map(() => []);
-  const outerVertX = verts.map(() => []);
-  const outerVertY = verts.map(() => []);
-  const outerVertS = verts.map(() => []);
-  const strutLines = verts.map(() => ({ x1: [], y1: [], x2: [], y2: [] }));
-
-  for (let f = 0; f <= N; f++) {
-    const a = (f / N) * Math.PI * 2;
-    const outerP = verts.map((v) => project3D(v, 0.55 + Math.sin(a) * 0.38, a, 0.22 * Math.cos(a), cx, cy, 46));
-    const innerP = verts.map((v) => project3D(v, -0.45 + Math.cos(a) * 0.4, -a * 1.0, 0.3, cx, cy, 22));
-
-    faces.forEach((idxs, fi) => {
-      outerFacePts[fi].push(idxs.map((i) => `${outerP[i][0].toFixed(1)},${outerP[i][1].toFixed(1)}`).join(" "));
-      innerFacePts[fi].push(idxs.map((i) => `${innerP[i][0].toFixed(1)},${innerP[i][1].toFixed(1)}`).join(" "));
-    });
-
-    verts.forEach((_, vi) => {
-      const [ox, oy, oz, od] = outerP[vi];
-      const [ix, iy] = innerP[vi];
-      const sz = Math.max(4.0, 5.2 * od);
-      outerVertX[vi].push((ox - sz / 2).toFixed(1));
-      outerVertY[vi].push((oy - sz / 2).toFixed(1));
-      outerVertS[vi].push(sz.toFixed(1));
-      strutLines[vi].x1.push(ox.toFixed(1));
-      strutLines[vi].y1.push(oy.toFixed(1));
-      strutLines[vi].x2.push(ix.toFixed(1));
-      strutLines[vi].y2.push(iy.toFixed(1));
-    });
-  }
-
-  // Background 12x12 subtle breathing contribution grid inside the 3D box
+  // Subtle 12x12 breathing square matrix + 4 corner accents
   const bgGrid = [];
   const gN = 12;
   const gPitch = 17;
@@ -167,68 +120,140 @@ function build3DCubesMarkup(t, boxX, boxY, boxSize) {
     }
   }
 
-  // Subtle corner frame squares
   const corners = [
-    [boxX + 10, boxY + 10], [boxX + boxSize - 18, boxY + 10],
-    [boxX + 10, boxY + boxSize - 18], [boxX + boxSize - 18, boxY + boxSize - 18],
+    [boxX + 10, boxY + 10],
+    [boxX + boxSize - 18, boxY + 10],
+    [boxX + 10, boxY + boxSize - 18],
+    [boxX + boxSize - 18, boxY + boxSize - 18],
   ]
     .map(([x, y], i) => `<rect x="${x}" y="${y}" width="8" height="8" rx="2" fill="${t.accent}" class="live" style="animation-delay:${(i * 0.3).toFixed(1)}s"/>`)
     .join("");
 
-  // Tesseract connecting struts
-  const strutsMarkup = strutLines
+  // 4 orthogonal great-circle wireframes on the geodesic sphere
+  const circles = [
+    { color: t.accentBright, width: 1.5, opacity: "0.78" },
+    { color: t.levels[2], width: 1.15, opacity: "0.48" },
+    { color: t.levels[2], width: 1.15, opacity: "0.48" },
+    { color: t.levels[2], width: 1.15, opacity: "0.48" },
+  ];
+  const circlePts = circles.map(() => []);
+
+  // 26 Fibonacci lattice points across the sphere surface
+  const M = 26;
+  const spherePts = [];
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < M; i++) {
+    const y = 1 - (i / (M - 1)) * 2;
+    const rad = Math.sqrt(Math.max(0, 1 - y * y));
+    const th = goldenAngle * i;
+    spherePts.push([Math.cos(th) * rad * 1.18, y * 1.18, Math.sin(th) * rad * 1.18]);
+  }
+  const dotsAnim = spherePts.map(() => ({ x: [], y: [], s: [], op: [] }));
+
+  // Outer angled satellite ring + 2 counter-orbiting cubes
+  const satRingPts = [];
+  const sat1 = { x: [], y: [], s: [] };
+  const sat2 = { x: [], y: [], s: [] };
+
+  for (let f = 0; f <= N; f++) {
+    const a = (f / N) * Math.PI * 2;
+
+    circles.forEach((_, ci) => {
+      const segs = 28;
+      const pts = [];
+      for (let k = 0; k < segs; k++) {
+        const th = (k / segs) * Math.PI * 2;
+        const base =
+          ci === 0
+            ? [1.18 * Math.cos(th), 0, 1.18 * Math.sin(th)]
+            : ci === 1
+              ? [1.18 * Math.cos(th), 1.18 * Math.sin(th), 0]
+              : [
+                  1.18 * Math.cos(th) * Math.cos((ci - 1) * (Math.PI / 3)),
+                  1.18 * Math.sin(th),
+                  1.18 * Math.cos(th) * Math.sin((ci - 1) * (Math.PI / 3)),
+                ];
+        const [bx, by] = project3D(base, 0.42, a, 0.16, cx, cy, 52);
+        pts.push(`${bx.toFixed(1)},${by.toFixed(1)}`);
+      }
+      circlePts[ci].push(pts.join(" "));
+    });
+
+    spherePts.forEach((pt, pi) => {
+      const [sx, sy, sz, sd] = project3D(pt, 0.34, a, 0.18, cx, cy, 50);
+      const size = Math.max(2.8, 5.2 * sd * (0.55 + 0.45 * ((sz + 1.2) / 2.4)));
+      dotsAnim[pi].x.push((sx - size / 2).toFixed(1));
+      dotsAnim[pi].y.push((sy - size / 2).toFixed(1));
+      dotsAnim[pi].s.push(size.toFixed(1));
+      dotsAnim[pi].op.push((0.25 + 0.75 * ((sz + 1.2) / 2.4)).toFixed(2));
+    });
+
+    const oPts = [];
+    for (let k = 0; k < 28; k++) {
+      const th = (k / 28) * Math.PI * 2;
+      const [ox, oy] = project3D([1.62 * Math.cos(th), 0, 1.62 * Math.sin(th)], 0.55, a * 0.5, -0.42, cx, cy, 50);
+      oPts.push(`${ox.toFixed(1)},${oy.toFixed(1)}`);
+    }
+    satRingPts.push(oPts.join(" "));
+
+    const [s1x, s1y, , s1d] = project3D([1.62 * Math.cos(-a * 2), 0, 1.62 * Math.sin(-a * 2)], 0.55, a * 0.5, -0.42, cx, cy, 50);
+    const [s2x, s2y, , s2d] = project3D([1.62 * Math.cos(-a * 2 + Math.PI), 0, 1.62 * Math.sin(-a * 2 + Math.PI)], 0.55, a * 0.5, -0.42, cx, cy, 50);
+    sat1.x.push((s1x - 3 * s1d).toFixed(1));
+    sat1.y.push((s1y - 3 * s1d).toFixed(1));
+    sat1.s.push((5.6 * s1d).toFixed(1));
+    sat2.x.push((s2x - 3 * s2d).toFixed(1));
+    sat2.y.push((s2y - 3 * s2d).toFixed(1));
+    sat2.s.push((5.6 * s2d).toFixed(1));
+  }
+
+  const coreGlow = `<circle cx="${cx}" cy="${cy}" r="19" fill="${t.accent}" fill-opacity="0.16"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="${t.text}" font-size="14" font-weight="800" font-family="${FONT_MONO}">&lt;/&gt;</text>`;
+
+  const circlesMarkup = circles
     .map(
-      (s) =>
-        `<line x1="${s.x1[0]}" y1="${s.y1[0]}" x2="${s.x2[0]}" y2="${s.y2[0]}" stroke="${t.levels[2]}" stroke-width="0.9" stroke-opacity="0.55">` +
-        `<animate attributeName="x1" values="${s.x1.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
-        `<animate attributeName="y1" values="${s.y1.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
-        `<animate attributeName="x2" values="${s.x2.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
-        `<animate attributeName="y2" values="${s.y2.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
-        `</line>`
+      (c, ci) =>
+        `<polygon points="${circlePts[ci][0]}" fill="none" stroke="${c.color}" stroke-width="${c.width}" stroke-opacity="${c.opacity}">` +
+        `<animate attributeName="points" values="${circlePts[ci].join(";")}" dur="${dur}" repeatCount="indefinite"/></polygon>`
     )
     .join("");
 
-  const outerPolys = faces
+  const dotsMarkup = dotsAnim
     .map(
-      (_, fi) =>
-        `<polygon points="${outerFacePts[fi][0]}" fill="${t.accent}" fill-opacity="0.11" stroke="${t.accentBright}" stroke-width="1.5" stroke-linejoin="round">` +
-        `<animate attributeName="points" values="${outerFacePts[fi].join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
-        `</polygon>`
-    )
-    .join("");
-
-  const innerPolys = faces
-    .map(
-      (_, fi) =>
-        `<polygon points="${innerFacePts[fi][0]}" fill="${t.accent}" fill-opacity="0.24" stroke="${t.monoInvert}" stroke-width="1.35" stroke-opacity="0.88" stroke-linejoin="round">` +
-        `<animate attributeName="points" values="${innerFacePts[fi].join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
-        `</polygon>`
-    )
-    .join("");
-
-  // Glowing contribution-square vertices on the outer 3D cube corners
-  const vertSquares = verts
-    .map((_, vi) => {
-      const col = vi % 2 === 0 ? t.monoInvert : t.accentBright;
-      return (
-        `<rect x="${outerVertX[vi][0]}" y="${outerVertY[vi][0]}" width="${outerVertS[vi][0]}" height="${outerVertS[vi][0]}" rx="1.4" fill="${col}">` +
-        `<animate attributeName="x" values="${outerVertX[vi].join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
-        `<animate attributeName="y" values="${outerVertY[vi].join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
-        `<animate attributeName="width" values="${outerVertS[vi].join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
-        `<animate attributeName="height" values="${outerVertS[vi].join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+      (d, pi) =>
+        `<rect x="${d.x[0]}" y="${d.y[0]}" width="${d.s[0]}" height="${d.s[0]}" rx="1.4" fill="${pi % 3 === 0 ? t.monoInvert : t.accentBright}" fill-opacity="${d.op[0]}">` +
+        `<animate attributeName="x" values="${d.x.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `<animate attributeName="y" values="${d.y.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `<animate attributeName="width" values="${d.s.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `<animate attributeName="height" values="${d.s.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `<animate attributeName="fill-opacity" values="${d.op.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
         `</rect>`
-      );
-    })
+    )
+    .join("");
+
+  const satRingMarkup =
+    `<polygon points="${satRingPts[0]}" fill="none" stroke="${t.monoInvert}" stroke-width="1.2" stroke-opacity="0.58" stroke-dasharray="4 4">` +
+    `<animate attributeName="points" values="${satRingPts.join(";")}" dur="${dur}" repeatCount="indefinite"/></polygon>`;
+
+  const satsMarkup = [
+    { d: sat1, col: t.accentBright },
+    { d: sat2, col: t.monoInvert },
+  ]
+    .map(
+      ({ d, col }) =>
+        `<rect x="${d.x[0]}" y="${d.y[0]}" width="${d.s[0]}" height="${d.s[0]}" rx="1.5" fill="${col}">` +
+        `<animate attributeName="x" values="${d.x.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `<animate attributeName="y" values="${d.y.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `</rect>`
+    )
     .join("");
 
   return `
   ${bgGrid.join("")}
   ${corners}
-  ${strutsMarkup}
-  ${outerPolys}
-  ${innerPolys}
-  ${vertSquares}
-  <text x="${cx}" y="${boxY + boxSize - 10}" text-anchor="middle" fill="${t.dim}" font-size="9.5" font-weight="600" letter-spacing="1.4" font-family="${FONT_MONO}">3D · CODE · CRAFT</text>`;
+  ${coreGlow}
+  ${circlesMarkup}
+  ${dotsMarkup}
+  ${satRingMarkup}
+  ${satsMarkup}`;
 }
 
 // ---------- 5x7 Pixel Font ----------
@@ -672,7 +697,7 @@ function buildHeroSvg(data, mode) {
   </defs>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
   <rect x="${boxX}" y="${boxY}" width="${boxSize}" height="${boxSize}" rx="10" fill="${t.subCardBg}" stroke="${t.subBorder}"/>
-  ${build3DCubesMarkup(t, boxX, boxY, boxSize)}
+  ${build3DGlobeMarkup(t, boxX, boxY, boxSize)}
   ${nameSquares.join("\n  ")}
   <g>
     <g clip-path="url(#subReveal)">
@@ -680,7 +705,7 @@ function buildHeroSvg(data, mode) {
     </g>
     <rect x="${nX0 + 13}" y="205" width="9" height="9" rx="2" fill="${t.accent}" class="live"/>
     <text x="${nX0 + 30}" y="213.5" fill="${t.muted}" font-size="12.5" font-family="${FONT_MONO}">Patna, India · Building software &amp; solving DSA daily</text>
-    <rect x="${nX0 + 392}" y="203" width="7" height="12" rx="1.5" fill="${t.accent}" class="cur"/>
+    <rect x="${nX0 + 424}" y="203" width="7" height="12" rx="1.5" fill="${t.accent}" class="cur"/>
     <rect x="${nX0 + 13}" y="229" width="154" height="22" rx="5" fill="${t.pillBg}" stroke="${t.accentBorder}"/>
     <text x="${nX0 + 90}" y="243.5" text-anchor="middle" fill="${t.accentBright}" font-size="11" font-weight="700" font-family="${FONT_MONO}">OPEN TO COLLABORATE</text>
     <rect x="${nX0 + 177}" y="229" width="194" height="22" rx="5" fill="${t.pillBg}" stroke="${t.subBorder}"/>
@@ -692,33 +717,80 @@ function buildHeroSvg(data, mode) {
 function buildAboutSvg(data, mode) {
   const t = THEMES[mode];
   const W = 840;
-  const H = 224;
+  const H = 250;
 
-  // Fresh 2x2 Bento Highlights on the right (NO timeline, NO terminal commands!)
+  // Enhanced 2x2 accented Bento Highlights on the right
   const bento = [
-    { tag: "BUILDING", title: "EduForge & Stadium", sub: "AI & real-time dashboards" },
-    { tag: "PRACTICE", title: `${data.leetcode.total}+ LeetCode`, sub: "Daily DSA in Python & Java" },
-    { tag: "CORE STACK", title: "React · TS · Python", sub: "Java · C++ · Firebase" },
-    { tag: "GOAL", title: "Product SDE", sub: "Then build my own startup" },
+    {
+      tag: "NOW BUILDING",
+      title: "EduForge & Stadium",
+      sub: "AI roadmaps & real-time dashboards",
+      icon: `<path fill="${t.accentBright}" d="M7 1.5l1.6 3.9 3.9 1.6-3.9 1.6L7 12.5 5.4 8.6 1.5 7l3.9-1.6L7 1.5z"/>`,
+      bar: t.accentBright,
+    },
+    {
+      tag: "DSA & LOGIC",
+      title: `${data.leetcode.total}+ LeetCode Solved`,
+      sub: `${data.streaks.current}d streak · Python & Java`,
+      icon: `<path fill="${t.accentBright}" d="M2.5 3h9v3a4.5 4.5 0 0 1-9 0V3zm2 7.8h5v1.7h-5v-1.7z"/>`,
+      bar: t.accent,
+    },
+    {
+      tag: "ARCHITECTURE",
+      title: "React · TS · Python",
+      sub: "Tailwind, Firebase & Gemini AI APIs",
+      icon: `<path fill="${t.accentBright}" d="M7 1.5L13 4.8 7 8 1 4.8 7 1.5zm0 8l5.2-2.8 0.8 0.5L7 10.6 1 7.2l0.8-0.5L7 9.5zm0 2.6l5.2-2.8 0.8 0.5L7 13.2 1 9.8l0.8-0.5L7 12.1z"/>`,
+      bar: t.levels[3],
+    },
+    {
+      tag: "NEXT HORIZON",
+      title: "Product Engineering",
+      sub: "Open to SWE & AI builder roles",
+      icon: `<circle cx="7" cy="7" r="5" fill="none" stroke="${t.accentBright}" stroke-width="1.5"/><circle cx="7" cy="7" r="2" fill="${t.accentBright}"/>`,
+      bar: t.monoInvert,
+    },
   ];
 
   const bentoSvg = bento
     .map((b, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
-      const x = 424 + col * 198;
-      const y = 56 + row * 76;
-      const bw = 186;
-      const bh = 66;
-      const delay = (idx * 0.22).toFixed(2);
+      const x = 414 + col * 204;
+      const y = 56 + row * 90;
+      const bw = 194;
+      const bh = 80;
+      const delay = (idx * 0.25).toFixed(2);
       return `
-  <rect x="${x + 2}" y="${y + 3}" width="${bw}" height="${bh}" rx="8" fill="${t.shadowBg}"/>
+  <rect x="${x + 2.5}" y="${y + 3.5}" width="${bw}" height="${bh}" rx="9" fill="${t.shadowBg}"/>
   <g class="bento" style="animation-delay:${delay}s">
-    <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="8" fill="${t.subCardBg}" stroke="${t.subBorder}" class="bBorder" style="animation-delay:${delay}s"/>
-    <rect x="${x + 12}" y="${y + 12}" width="6" height="6" rx="1.2" fill="${t.accent}" class="sqDot" style="animation-delay:${delay}s"/>
-    <text x="${x + 23}" y="${y + 18}" fill="${t.accentBright}" font-size="9.5" font-weight="700" letter-spacing="0.9" font-family="${FONT_MONO}">${esc(b.tag)}</text>
-    <text x="${x + 12}" y="${y + 37}" fill="${t.text}" font-size="12.5" font-weight="700" font-family="${FONT_SANS}">${esc(b.title)}</text>
-    <text x="${x + 12}" y="${y + 53}" fill="${t.muted}" font-size="10.5" font-family="${FONT_SANS}">${esc(b.sub)}</text>
+    <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="9" fill="${t.subCardBg}" stroke="${t.subBorder}" class="bBorder" style="animation-delay:${delay}s"/>
+    <rect x="${x}" y="${y + 12}" width="3.5" height="${bh - 24}" rx="1.8" fill="${b.bar}"/>
+    <g transform="translate(${x + 14}, ${y + 12})">${b.icon}</g>
+    <text x="${x + 33}" y="${y + 22.5}" fill="${t.accentBright}" font-size="9.5" font-weight="700" letter-spacing="0.8" font-family="${FONT_MONO}">${esc(b.tag)}</text>
+    <rect x="${x + bw - 18}" y="${y + 14}" width="6" height="6" rx="1.5" fill="${t.accent}" class="sqDot" style="animation-delay:${delay}s"/>
+    <text x="${x + 14}" y="${y + 45}" fill="${t.text}" font-size="13.5" font-weight="700" font-family="${FONT_SANS}">${esc(b.title)}</text>
+    <text x="${x + 14}" y="${y + 64}" fill="${t.muted}" font-size="10.8" font-family="${FONT_SANS}">${esc(b.sub)}</text>
+  </g>`;
+    })
+    .join("");
+
+  const pillars = [
+    { k: "FOCUS", v: "Clean UX + AI" },
+    { k: "PRACTICE", v: "Daily DSA" },
+    { k: "MINDSET", v: "Consistency" },
+  ];
+  const pillarsSvg = pillars
+    .map((p, idx) => {
+      const px = 24 + idx * 124;
+      const py = 178;
+      const delay = (idx * 0.3).toFixed(2);
+      return `
+  <rect x="${px + 1.5}" y="${py + 2}" width="116" height="50" rx="8" fill="${t.shadowBg}"/>
+  <g class="pillar" style="animation-delay:${delay}s">
+    <rect x="${px}" y="${py}" width="116" height="50" rx="8" fill="${t.pillBg}" stroke="${t.subBorder}"/>
+    <rect x="${px + 10}" y="${py + 11}" width="5.5" height="5.5" rx="1.2" fill="${t.accent}" class="sqDot" style="animation-delay:${delay}s"/>
+    <text x="${px + 20}" y="${py + 17}" fill="${t.muted}" font-size="8.8" font-weight="700" letter-spacing="0.8" font-family="${FONT_MONO}">${p.k}</text>
+    <text x="${px + 10}" y="${py + 37}" fill="${t.text}" font-size="11.5" font-weight="700" font-family="${FONT_SANS}">${p.v}</text>
   </g>`;
     })
     .join("");
@@ -727,7 +799,11 @@ function buildAboutSvg(data, mode) {
   <style>
     @keyframes bentoFloat {
       0%, 100% { transform: translate(0, 0); }
-      50% { transform: translate(-1.5px, -2.5px); }
+      50% { transform: translate(-1.5px, -3px); }
+    }
+    @keyframes pillarFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2.5px); }
     }
     @keyframes borderPulse {
       0%, 100% { stroke: ${t.subBorder}; }
@@ -735,9 +811,10 @@ function buildAboutSvg(data, mode) {
     }
     @keyframes sqBlink {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.75); }
+      50% { opacity: 0.35; transform: scale(0.75); }
     }
     .bento { animation: bentoFloat 4.2s ease-in-out infinite; }
+    .pillar { animation: pillarFloat 3.6s ease-in-out infinite; }
     .bBorder { animation: borderPulse 4.2s ease-in-out infinite; }
     .sqDot {
       transform-box: fill-box;
@@ -749,16 +826,13 @@ function buildAboutSvg(data, mode) {
   ${renderHeader(t, "about", "", "CSE (IoT) · Patna, India")}
   <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
 
-  <text x="24" y="76" fill="${t.accentBright}" font-size="12" font-weight="700" letter-spacing="0.4" font-family="${FONT_MONO}">LEARNING BY BUILDING</text>
-  <text x="24" y="102" fill="${t.text}" font-size="16" font-weight="700" font-family="${FONT_SANS}">Shipping real products,</text>
-  <text x="24" y="123" fill="${t.text}" font-size="16" font-weight="700" font-family="${FONT_SANS}">not just watching tutorials.</text>
-  <text x="24" y="150" fill="${t.muted}" font-size="12" font-family="${FONT_SANS}">Second-year engineering student crafting full-stack</text>
-  <text x="24" y="167" fill="${t.muted}" font-size="12" font-family="${FONT_SANS}">and AI-powered apps while sharpening DSA daily.</text>
+  <text x="24" y="68" fill="${t.accentBright}" font-size="11" font-weight="700" letter-spacing="0.9" font-family="${FONT_MONO}">ENGINEERING &amp; PRODUCT CRAFT</text>
+  <text x="24" y="95" fill="${t.text}" font-size="17" font-weight="700" font-family="${FONT_SANS}">Turning bold ideas into fast,</text>
+  <text x="24" y="117" fill="${t.text}" font-size="17" font-weight="700" font-family="${FONT_SANS}">AI-native web products.</text>
+  <text x="24" y="143" fill="${t.muted}" font-size="11.8" font-family="${FONT_SANS}">Second-year engineering student crafting scalable full-stack apps</text>
+  <text x="24" y="160" fill="${t.muted}" font-size="11.8" font-family="${FONT_SANS}">and sharpening algorithmic problem-solving every single day.</text>
 
-  <rect x="24" y="182" width="218" height="24" rx="6" fill="${t.pillBg}" stroke="${t.accentBorder}"/>
-  <rect x="35" y="191" width="6" height="6" rx="1.2" fill="${t.accent}" class="sqDot"/>
-  <text x="48" y="198" fill="${t.text}" font-size="11" font-weight="600" font-family="${FONT_SANS}">Consistency over intensity.</text>
-
+  ${pillarsSvg}
   ${bentoSvg}
 </svg>`;
 }
@@ -1053,7 +1127,7 @@ function buildStreakSvg(data, mode) {
   }
   const { path: snakePath, eatenAt } = buildSnakeTour(numWeeks, activeCoords);
   const totalSteps = Math.max(1, snakePath.length - 1);
-  const durSec = 14;
+  const durSec = 24;
 
   const monthLabels = [];
   let lastMonth = -1;
@@ -1141,11 +1215,10 @@ function buildStreakSvg(data, mode) {
   ${monthLabels.join("")}
   ${squares.join("")}
   ${snakeSvg}
-  <rect x="${gridX0}" y="164" width="${barWidth}" height="5" rx="2.5" fill="${t.emptySq}"/>
-  <rect x="${gridX0}" y="164" width="0" height="5" rx="2.5" fill="${t.accent}">
+  <rect x="${gridX0}" y="170" width="${barWidth}" height="5" rx="2.5" fill="${t.emptySq}"/>
+  <rect x="${gridX0}" y="170" width="0" height="5" rx="2.5" fill="${t.accent}">
     <animate attributeName="width" values="0;${barWidth};${barWidth};0" keyTimes="0;0.88;0.94;1" dur="${durSec}s" repeatCount="indefinite"/>
   </rect>
-  <text x="${gridX0}" y="186" fill="${t.dim}" font-size="10" font-family="${FONT_MONO}">animated contribution snake · resets every ${durSec}s</text>
 
   <line x1="656" y1="54" x2="656" y2="${H - 20}" stroke="${t.border}" stroke-width="1"/>
   <g>
@@ -1375,7 +1448,7 @@ function buildRepoPillSvg(name, mode) {
 function buildFooterSvg(mode) {
   const t = THEMES[mode];
   const W = 840;
-  const H = 82;
+  const H = 72;
   // Animated 3D-style crimson contribution-square equalizer wave across the bottom
   const cols = 38;
   const waveBars = [];
@@ -1386,7 +1459,7 @@ function buildFooterSvg(mode) {
     const delay = (c * 0.08).toFixed(2);
     const col = c % 3 === 0 ? t.accentBright : c % 2 === 0 ? t.accent : t.levels[3];
     waveBars.push(
-      `<rect x="${x}" y="20" width="12" height="10" rx="2" fill="${col}" class="wbar" style="animation-delay:${delay}s"/>`
+      `<rect x="${x}" y="16" width="12" height="10" rx="2" fill="${col}" class="wbar" style="animation-delay:${delay}s"/>`
     );
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Closing quote and animated wave">
@@ -1403,8 +1476,7 @@ function buildFooterSvg(mode) {
   </style>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
   ${waveBars.join("")}
-  <text x="${W / 2}" y="53" text-anchor="middle" fill="${t.text}" font-size="12" font-style="italic" font-family="${FONT_SANS}">&quot;Discipline is choosing between what you want now and what you want most.&quot;</text>
-  <text x="${W / 2}" y="70" text-anchor="middle" fill="${t.dim}" font-size="10.5" font-family="${FONT_MONO}">${USERNAME} · built with animated 3D &amp; SVG contribution squares</text>
+  <text x="${W / 2}" y="52" text-anchor="middle" fill="${t.text}" font-size="12" font-style="italic" font-family="${FONT_SANS}">&quot;Discipline is choosing between what you want now and what you want most.&quot;</text>
 </svg>`;
 }
 
