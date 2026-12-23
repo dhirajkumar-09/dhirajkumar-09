@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import zlib from "node:zlib";
 
 const USERNAME = "dhirajkumar-09";
 const LEETCODE_USERNAME = "dhirajku0023";
@@ -84,190 +83,64 @@ function wrapLines(text, maxChars, maxLines = 2) {
   return lines;
 }
 
-// ---------- Minimal Zero-Dependency PNG Decoder ----------
-function paeth(a, b, c) {
-  const p = a + b - c;
-  const pa = Math.abs(p - a);
-  const pb = Math.abs(p - b);
-  const pc = Math.abs(p - c);
-  if (pa <= pb && pa <= pc) return a;
-  if (pb <= pc) return b;
-  return c;
-}
-
-function decodePng(buf) {
-  if (buf.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") {
-    throw new Error("Invalid PNG signature");
-  }
-  let pos = 8;
-  let width = 0;
-  let height = 0;
-  let bitDepth = 8;
-  let colorType = 6;
-  const idats = [];
-  let palette = null;
-
-  while (pos < buf.length) {
-    const len = buf.readUInt32BE(pos);
-    const type = buf.subarray(pos + 4, pos + 8).toString("ascii");
-    const data = buf.subarray(pos + 8, pos + 8 + len);
-    pos += 12 + len;
-    if (type === "IHDR") {
-      width = data.readUInt32BE(0);
-      height = data.readUInt32BE(4);
-      bitDepth = data[8];
-      colorType = data[9];
-    } else if (type === "PLTE") {
-      palette = data;
-    } else if (type === "IDAT") {
-      idats.push(data);
-    } else if (type === "IEND") {
-      break;
-    }
-  }
-
-  const raw = zlib.inflateSync(Buffer.concat(idats));
-  const channelsMap = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
-  const channels = channelsMap[colorType];
-  if (!channels) throw new Error(`Unsupported PNG colorType ${colorType}`);
-
-  const bytesPerSample = bitDepth === 16 ? 2 : 1;
-  const bpp = channels * bytesPerSample;
-  const stride = width * bpp;
-  const recon = Buffer.alloc(height * stride);
-
-  for (let y = 0; y < height; y++) {
-    const filter = raw[y * (stride + 1)];
-    const rowIn = y * (stride + 1) + 1;
-    const rowOut = y * stride;
-    for (let i = 0; i < stride; i++) {
-      const x = raw[rowIn + i];
-      const a = i >= bpp ? recon[rowOut + i - bpp] : 0;
-      const b = y > 0 ? recon[rowOut - stride + i] : 0;
-      const c = y > 0 && i >= bpp ? recon[rowOut - stride + i - bpp] : 0;
-      let val = x;
-      if (filter === 1) val = (x + a) & 0xff;
-      else if (filter === 2) val = (x + b) & 0xff;
-      else if (filter === 3) val = (x + ((a + b) >> 1)) & 0xff;
-      else if (filter === 4) val = (x + paeth(a, b, c)) & 0xff;
-      recon[rowOut + i] = val;
-    }
-  }
-
-  const rgba = new Uint8Array(width * height * 4);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const idx = y * stride + x * bpp;
-      const out = (y * width + x) * 4;
-      if (colorType === 3 && palette) {
-        const pi = recon[idx] * 3;
-        rgba[out] = palette[pi];
-        rgba[out + 1] = palette[pi + 1];
-        rgba[out + 2] = palette[pi + 2];
-        rgba[out + 3] = 255;
-      } else if (colorType === 0) {
-        const v = recon[idx];
-        rgba[out] = v;
-        rgba[out + 1] = v;
-        rgba[out + 2] = v;
-        rgba[out + 3] = 255;
-      } else if (colorType === 2) {
-        rgba[out] = recon[idx];
-        rgba[out + 1] = recon[idx + bytesPerSample];
-        rgba[out + 2] = recon[idx + 2 * bytesPerSample];
-        rgba[out + 3] = 255;
-      } else if (colorType === 4) {
-        const v = recon[idx];
-        rgba[out] = v;
-        rgba[out + 1] = v;
-        rgba[out + 2] = v;
-        rgba[out + 3] = recon[idx + bytesPerSample];
-      } else {
-        rgba[out] = recon[idx];
-        rgba[out + 1] = recon[idx + bytesPerSample];
-        rgba[out + 2] = recon[idx + 2 * bytesPerSample];
-        rgba[out + 3] = recon[idx + 3 * bytesPerSample];
-      }
-    }
-  }
-  return { width, height, rgba };
-}
-
-function buildPortraitMatrix(png, gridSize = 32) {
-  // Tight 1:1 crop centered on Dhiraj's head, hair, face, collar, and denim jacket shoulders
-  const cropX0 = Math.floor(png.width * 0.34);
-  const cropX1 = Math.floor(png.width * 0.78);
-  const cropY0 = Math.floor(png.height * 0.08);
-  const cropY1 = Math.floor(png.height * 0.52);
-  const cropW = cropX1 - cropX0;
-  const cropH = cropY1 - cropY0;
+// ---------- 20x20 Contribution-Square Code Emblem (< / >) ----------
+function buildCodeEmblemMatrix(gridSize = 20) {
+  const leftChev = new Set([
+    "5,5", "6,5",
+    "4,6", "5,6",
+    "3,7", "4,7",
+    "2,8", "3,8",
+    "2,9", "3,9",
+    "3,10", "4,10",
+    "4,11", "5,11",
+    "5,12", "6,12",
+  ]);
+  const slash = new Set([
+    "11,4", "12,4",
+    "10,5", "11,5",
+    "10,6", "11,6",
+    "9,7", "10,7",
+    "9,8", "10,8",
+    "8,9", "9,9",
+    "8,10", "9,10",
+    "7,11", "8,11",
+    "7,12", "8,12",
+    "6,13", "7,13",
+    "11,14",
+  ]);
+  const rightChev = new Set([
+    "13,5", "14,5",
+    "14,6", "15,6",
+    "15,7", "16,7",
+    "16,8", "17,8",
+    "16,9", "17,9",
+    "15,10", "16,10",
+    "14,11", "15,11",
+    "13,12", "14,12",
+  ]);
+  // Clean 10-row diagonal '/' centered at (9.5, 9) without trailing dot
+  slash.delete("11,14");
+  const cornerPixels = new Set([
+    "1,1", "2,1", "1,2",
+    "17,1", "18,1", "18,2",
+    "1,17", "1,18", "2,18",
+    "18,17", "17,18", "18,18",
+  ]);
+  const accentFrame = new Set([
+    "3,1", "16,1", "1,3", "18,3",
+    "1,16", "18,16", "3,18", "16,18",
+  ]);
 
   const grid = [];
-  for (let gy = 0; gy < gridSize; gy++) {
+  for (let y = 0; y < gridSize; y++) {
     const row = [];
-    for (let gx = 0; gx < gridSize; gx++) {
-      const sx0 = cropX0 + Math.floor((gx / gridSize) * cropW);
-      const sx1 = cropX0 + Math.max(1, Math.floor(((gx + 1) / gridSize) * cropW));
-      const sy0 = cropY0 + Math.floor((gy / gridSize) * cropH);
-      const sy1 = cropY0 + Math.max(1, Math.floor(((gy + 1) / gridSize) * cropH));
-
-      let rSum = 0, gSum = 0, bSum = 0, count = 0;
-      for (let py = sy0; py < sy1; py++) {
-        for (let px = sx0; px < sx1; px++) {
-          const i = (py * png.width + px) * 4;
-          rSum += png.rgba[i];
-          gSum += png.rgba[i + 1];
-          bSum += png.rgba[i + 2];
-          count++;
-        }
-      }
-      const r = rSum / count;
-      const g = gSum / count;
-      const b = bSum / count;
-      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      const warmth = (r - b) / 255;
-
-      // Normalized coordinates inside the 32x32 portrait crop
-      const nx = (gx + 0.5) / gridSize;
-      const ny = (gy + 0.5) / gridSize;
-
-      // Foreground silhouette mask separating Dhiraj from the bright DevFest banner behind him
-      const inHead = Math.hypot((nx - 0.48) / 0.24, (ny - 0.35) / 0.29) <= 1.0;
-      const inNeck = ny >= 0.55 && ny <= 0.78 && Math.abs(nx - 0.50) <= 0.18;
-      const shoulderHalfW = 0.15 + Math.max(0, ny - 0.64) * 1.25;
-      const inShoulders = ny >= 0.64 && Math.abs(nx - 0.51) <= Math.min(0.47, shoulderHalfW);
-      const inSubject = inHead || inNeck || inShoulders;
-
-      // Remove bright neutral banner patches peeking inside edge of mask
-      const isWhiteBanner = lum > 0.66 && warmth < 0.08 && ny < 0.70;
-      const isLightSideBg = !inHead && ny < 0.68 && lum > 0.50;
-
-      let level = 0;
-      if (!inSubject || isWhiteBanner || isLightSideBg) {
-        level = 0;
-      } else if (ny < 0.68) {
-        // Face, hair, eyes, beard, neck
-        if (lum < 0.20) {
-          // Hair, eyebrows, pupils, beard, black collar
-          level = lum < 0.10 ? 1 : 2;
-        } else if (warmth > 0.045 || lum > 0.28) {
-          // Skin highlights stretched across 3..5 so face reads vividly
-          const score = Math.min(1, Math.max(0, (lum - 0.22) * 1.7 + warmth * 0.6));
-          if (score > 0.68) level = 5;
-          else if (score > 0.42) level = 4;
-          else level = 3;
-        } else {
-          level = 2;
-        }
-      } else {
-        // Denim jacket & cream knit collar opening
-        const inSweater = Math.abs(nx - 0.50) < 0.13 && lum > 0.62;
-        if (inSweater) level = 4;
-        else if (lum > 0.42) level = 3;
-        else if (lum > 0.24) level = 2;
-        else level = 1;
-      }
-      row.push(level);
+    for (let x = 0; x < gridSize; x++) {
+      const k = `${x},${y}`;
+      if (slash.has(k)) row.push(5);
+      else if (leftChev.has(k) || rightChev.has(k)) row.push(4);
+      else if (cornerPixels.has(k)) row.push(3);
+      else if (accentFrame.has(k)) row.push(2);
+      else row.push(0);
     }
     grid.push(row);
   }
@@ -413,18 +286,7 @@ async function gatherGitHubData() {
     }
   }
 
-  let avatarPng;
-  try {
-    const avatarBuf = Buffer.from(await (await fetch(`${user.avatar_url}&s=400`, { headers: { Accept: "image/png" } })).arrayBuffer());
-    if (avatarBuf.subarray(0, 8).toString("hex") === "89504e470d0a1a0a") {
-      avatarPng = decodePng(avatarBuf);
-    }
-  } catch {
-    // Fall back to cached PNG below
-  }
-  if (!avatarPng) {
-    avatarPng = decodePng(fs.readFileSync(path.resolve("assets/avatar.png")));
-  }
+  let avatarPng = null;
 
   let commits = 827;
   let prs = 37;
@@ -640,26 +502,36 @@ function buildHeroSvg(data, mode) {
   const t = THEMES[mode];
   const W = 840;
   const H = 268;
-  const gridN = 32;
-  const portrait = buildPortraitMatrix(data.avatarPng, gridN);
-  const cell = 6;
-  const pitch = 7;
-  const pX0 = 24;
-  const pY0 = 22;
+  const gridN = 20;
+  const emblem = buildCodeEmblemMatrix(gridN);
+  const cell = 9;
+  const pitch = 11;
+  const pX0 = 25;
+  const pY0 = 24;
 
-  const portraitSquares = [];
-  for (let y = 0; y < portrait.length; y++) {
-    for (let x = 0; x < portrait[y].length; x++) {
-      const lvl = portrait[y][x];
-      const fill = t.portraitLevels[lvl];
+  const emblemColors = [
+    t.emptySq,
+    t.levels[1],
+    t.levels[2],
+    t.levels[3],
+    t.accent,
+    mode === "dark" ? "#ffffff" : "#991b1b",
+  ];
+
+  const emblemSquares = [];
+  for (let y = 0; y < emblem.length; y++) {
+    for (let x = 0; x < emblem[y].length; x++) {
+      const lvl = emblem[y][x];
+      const fill = emblemColors[lvl];
       if (lvl === 0) {
-        portraitSquares.push(
-          `<rect x="${pX0 + x * pitch}" y="${pY0 + y * pitch}" width="${cell}" height="${cell}" rx="1.4" fill="${fill}"/>`
+        const bgDelay = (((x * 3 + y * 5) % 14) * 0.25).toFixed(2);
+        emblemSquares.push(
+          `<rect x="${pX0 + x * pitch}" y="${pY0 + y * pitch}" width="${cell}" height="${cell}" rx="2" fill="${fill}" class="bgSq" style="animation-delay:${bgDelay}s"/>`
         );
       } else {
-        const delay = (((x + y) * 0.024 + ((x * 7 + y * 11) % 7) * 0.035)).toFixed(2);
-        portraitSquares.push(
-          `<rect x="${pX0 + x * pitch}" y="${pY0 + y * pitch}" width="${cell}" height="${cell}" rx="1.4" fill="${fill}" class="sq" style="animation-delay:${delay}s"/>`
+        const delay = ((x * 0.045 + y * 0.04)).toFixed(2);
+        emblemSquares.push(
+          `<rect x="${pX0 + x * pitch}" y="${pY0 + y * pitch}" width="${cell}" height="${cell}" rx="2" fill="${fill}" class="sq" style="animation-delay:${delay}s"/>`
         );
       }
     }
@@ -757,7 +629,7 @@ function buildHeroSvg(data, mode) {
   </defs>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
   <rect x="${pX0 - 4}" y="${pY0 - 4}" width="${gridN * pitch + 7}" height="${gridN * pitch + 7}" rx="8" fill="${t.subCardBg}" stroke="${t.subBorder}"/>
-  ${portraitSquares.join("\n  ")}
+  ${emblemSquares.join("\n  ")}
   ${nameSquares.join("\n  ")}
   <g>
     <g clip-path="url(#subReveal)">
@@ -777,73 +649,62 @@ function buildHeroSvg(data, mode) {
 function buildAboutSvg(data, mode) {
   const t = THEMES[mode];
   const W = 840;
-  const H = 264;
-  const commits = [
-    { hash: "a8f3d21", branch: "(HEAD -> main)", msg: "shipping EduForge & Stadium Command Centre", time: "Today" },
-    { hash: "7c2e109", branch: "", msg: `holding a ${data.streaks.current}-day GitHub contribution streak`, time: "this week" },
-    { hash: "4b91c04", branch: "", msg: `solving DSA daily on LeetCode (${data.leetcode.total}+ solved)`, time: "daily" },
-    { hash: "9e52a18", branch: "", msg: "building DARPAN_Sathi & AI-powered student tools", time: "recent" },
-    { hash: "3d18f72", branch: "", msg: "working with Java, C++, Python, React & TypeScript", time: "2026" },
-    { hash: "1f04e8a", branch: "", msg: "init: 2nd-year CSE (IoT) developer, Patna", time: "2025" },
+  const H = 218;
+
+  const kvRows = [
+    { key: "role", val: "2nd-year CSE (IoT) · Full-Stack & AI" },
+    { key: "building", val: "EduForge & Stadium Command Centre" },
+    { key: "practice", val: `DSA daily on LeetCode (${data.leetcode.total}+ solved)` },
+    { key: "stack", val: "Java, Python, C++, React, TypeScript" },
+    { key: "goal", val: "SDE @ top product co. -> startup" },
   ];
 
-  const startY = 66;
-  const gapY = 34;
-  const lineX = 36;
-  const topY = startY - 4;
-  const botY = startY + (commits.length - 1) * gapY - 4;
-
-  const rows = commits
-    .map((c, i) => {
-      const y = startY + i * gapY;
-      const delay = (i * 0.16).toFixed(2);
-      const isHead = i === 0;
-      const branchWidth = c.branch ? 98 : 0;
-      const msgX = 114 + branchWidth;
-      const ripple = isHead
-        ? `<circle cx="${lineX}" cy="${y - 4}" r="4.5" fill="none" stroke="${t.accentBright}" stroke-width="1.5" class="ripple"/>`
-        : "";
+  const kvSvg = kvRows
+    .map((r, i) => {
+      const y = 78 + i * 28;
+      const delay = (i * 0.14).toFixed(2);
       return `
-  <g class="row" style="animation-delay:${delay}s">
-    ${ripple}
-    <circle cx="${lineX}" cy="${y - 4}" r="4.5" fill="${isHead ? t.accentBright : t.accent}" stroke="${t.cardBg}" stroke-width="1.5"/>
-    <text x="52" y="${y}" fill="${t.accentBright}" font-size="12" font-weight="600" font-family="${FONT_MONO}">${c.hash}</text>
-    ${isHead ? `<text x="110" y="${y}" fill="${t.accent}" font-size="12" font-weight="700" font-family="${FONT_MONO}">${esc(c.branch)}</text>` : ""}
-    <text x="${msgX}" y="${y}" fill="${t.text}" font-size="12.5" font-family="${FONT_MONO}">${esc(c.msg)}</text>
-    <text x="816" y="${y}" text-anchor="end" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">${esc(c.time)}</text>
+  <g class="kv" style="animation-delay:${delay}s">
+    <rect x="444" y="${y - 9}" width="8" height="8" rx="1.6" fill="${i === 0 ? t.accentBright : t.accent}" class="sqDot" style="animation-delay:${delay}s"/>
+    <text x="460" y="${y}" fill="${t.muted}" font-size="11.5" font-weight="600" font-family="${FONT_MONO}">${esc(r.key)}</text>
+    <text x="534" y="${y}" fill="${t.text}" font-size="12" font-family="${FONT_MONO}">${esc(r.val)}</text>
   </g>`;
     })
     .join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="About Dhiraj Kumar — git log graph">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="About Dhiraj Kumar">
   <style>
-    @keyframes rowBuild {
+    @keyframes sqBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    @keyframes kvSlide {
       0%, 58% { opacity: 1; transform: translateX(0); }
-      68%, 74% { opacity: 0.72; transform: translateX(-4px); }
+      68%, 74% { opacity: 0.78; transform: translateX(-3px); }
       90%, 100% { opacity: 1; transform: translateX(0); }
     }
-    @keyframes branchGrow {
-      0%, 58% { stroke-dashoffset: 0; }
-      68%, 74% { stroke-dashoffset: 200; }
-      90%, 100% { stroke-dashoffset: 0; }
-    }
-    @keyframes ping {
-      0% { transform: scale(1); opacity: 0.9; }
-      70%, 100% { transform: scale(2.5); opacity: 0; }
-    }
-    .row { animation: rowBuild 8.5s ease-in-out infinite both; }
-    .branch { stroke-dasharray: 200; animation: branchGrow 8.5s ease-in-out infinite both; }
-    .ripple {
+    .sqDot {
       transform-box: fill-box;
       transform-origin: center;
-      animation: ping 2s ease-out infinite;
+      animation: sqBlink 2.2s ease-in-out infinite;
     }
+    .kv { animation: kvSlide 8.5s ease-in-out infinite both; }
   </style>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
-  ${renderHeader(t, "about", "git log --graph")}
+  ${renderHeader(t, "about", "cat ~/about.json", "Patna, India")}
   <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
-  <line x1="${lineX}" y1="${topY}" x2="${lineX}" y2="${botY}" stroke="${t.accent}" stroke-width="2" class="branch"/>
-  ${rows}
+
+  <!-- Left column: concise developer bio (no timeline) -->
+  <text x="24" y="76" fill="${t.accentBright}" font-size="12" font-weight="700" font-family="${FONT_MONO}">// learning by building</text>
+  <text x="24" y="102" fill="${t.text}" font-size="12.5" font-family="${FONT_MONO}">Shipping real full-stack &amp; AI products instead</text>
+  <text x="24" y="121" fill="${t.text}" font-size="12.5" font-family="${FONT_MONO}">of passively watching tutorials. Sharpening</text>
+  <text x="24" y="140" fill="${t.text}" font-size="12.5" font-family="${FONT_MONO}">problem-solving daily on LeetCode &amp; GitHub.</text>
+  <rect x="24" y="162" width="236" height="28" rx="6" fill="${t.pillBg}" stroke="${t.accentBorder}"/>
+  <rect x="36" y="172" width="8" height="8" rx="1.6" fill="${t.accent}" class="sqDot"/>
+  <text x="52" y="180" fill="${t.text}" font-size="11.5" font-weight="600" font-family="${FONT_MONO}">Consistency over intensity.</text>
+
+  <line x1="422" y1="54" x2="422" y2="${H - 20}" stroke="${t.border}" stroke-width="1"/>
+  ${kvSvg}
 </svg>`;
 }
 

@@ -53,7 +53,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/about-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/about-light.svg" />
-  <img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/about-dark.svg" alt="About Dhiraj Kumar — git log graph" />
+  <img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/about-dark.svg" alt="About Dhiraj Kumar" />
 </picture>
 
 <br/>
