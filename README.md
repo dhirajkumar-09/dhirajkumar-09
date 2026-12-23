@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/hero-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/hero-light.svg" />
-    <img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/hero-dark.svg" alt="Dhiraj Kumar — contribution square hero banner" />
+    <img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/hero-dark.svg" alt="Dhiraj Kumar — 3D animated contribution square hero" />
   </picture>
 </a>
 
@@ -96,18 +96,50 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/projects-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/projects-light.svg" />
-    <img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/projects-dark.svg" alt="Pinned Projects" />
+    <img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/projects-dark.svg" alt="Featured Projects" />
   </picture>
 </a>
 
-<sub>`open →` <a href="https://github.com/dhirajkumar-09/EduForge">EduForge</a> · <a href="https://github.com/dhirajkumar-09/Stadium-Command-">Stadium-Command-</a> · <a href="https://github.com/dhirajkumar-09/DARPAN_Sathi">DARPAN_Sathi</a> · <a href="https://github.com/dhirajkumar-09/LeetCode-Solutions">LeetCode-Solutions</a></sub>
+<br/>
+
+<a href="https://github.com/dhirajkumar-09/EduForge">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/proj-eduforge-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/proj-eduforge-light.svg" />
+    <img src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/proj-eduforge-dark.svg" alt="Open EduForge" />
+  </picture>
+</a>
+&nbsp;
+<a href="https://github.com/dhirajkumar-09/Stadium-Command-">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/proj-stadium-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/proj-stadium-light.svg" />
+    <img src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/proj-stadium-dark.svg" alt="Open Stadium-Command-" />
+  </picture>
+</a>
+&nbsp;
+<a href="https://github.com/dhirajkumar-09/DARPAN_Sathi">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/proj-darpan-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/proj-darpan-light.svg" />
+    <img src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/proj-darpan-dark.svg" alt="Open DARPAN_Sathi" />
+  </picture>
+</a>
+&nbsp;
+<a href="https://github.com/dhirajkumar-09/LeetCode-Solutions">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/proj-leetcode-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/proj-leetcode-light.svg" />
+    <img src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/proj-leetcode-dark.svg" alt="Open LeetCode-Solutions" />
+  </picture>
+</a>
 
 <br/><br/>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/footer-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/footer-light.svg" />
-  <img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/footer-dark.svg" alt="git push origin main" />
+  <img width="100%" src="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/footer-dark.svg" alt="Closing quote and wave" />
 </picture>
 
 </div>

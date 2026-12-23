@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="28" viewBox="0 0 134 28" role="img" aria-label="Open DARPAN_Sathi repository">
+  <rect x="0.5" y="0.5" width="133" height="27" rx="6" fill="#ffffff" stroke="#e2e5ea"/>
+  <rect x="10" y="10" width="8" height="8" rx="1.6" fill="#dc2626"/>
+  <text x="25" y="18" fill="#111827" font-size="11" font-weight="600" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">DARPAN_Sathi</text>
+  <path d="M117 17 L123 11 M118 11 H123 V16" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -2,16 +2,16 @@
   <style>
     @keyframes streakGlow {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.72; }
+      50% { opacity: 0.68; }
     }
-    .glow { animation: streakGlow 2.4s ease-in-out infinite; }
+    .glow { animation: streakGlow 2.2s ease-in-out infinite; }
   </style>
   <rect x="0.5" y="0.5" width="839" height="227" rx="12" fill="#ffffff" stroke="#e2e5ea"/>
   
   <rect x="20" y="18" width="9" height="9" rx="2" fill="#dc2626"/>
   <text x="36" y="26.5" fill="#111827" font-size="13" font-weight="700" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">streak</text>
-  <text x="97.19999999999999" y="26.5" fill="#4b5563" font-size="12" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">snk · contributions · 52w</text>
-  <text x="818" y="26.5" text-anchor="end" fill="#4b5563" font-size="12" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Dec 2025 – Dec 2026</text>
+  <text x="97.19999999999999" y="26.5" fill="#4b5563" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">52-week contribution snake</text>
+  <text x="818" y="26.5" text-anchor="end" fill="#4b5563" font-size="11.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Dec 2025 – Dec 2026</text>
   <line x1="20" y1="40" x2="820" y2="40" stroke="#e2e5ea" stroke-width="1"/>
   <text x="22" y="94.1" fill="#4b5563" font-size="10" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Mon</text>
   <text x="22" y="116.3" fill="#4b5563" font-size="10" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Wed</text>
@@ -23,11 +23,11 @@
   <rect x="54" y="164" width="0" height="5" rx="2.5" fill="#dc2626">
     <animate attributeName="width" values="0;586;586;0" keyTimes="0;0.88;0.94;1" dur="14s" repeatCount="indefinite"/>
   </rect>
-  <text x="54" y="186" fill="#6b7280" font-size="10" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">snake eats contribution squares · resets every 14s</text>
+  <text x="54" y="186" fill="#6b7280" font-size="10" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">animated contribution snake · resets every 14s</text>
 
   <line x1="656" y1="54" x2="656" y2="208" stroke="#e2e5ea" stroke-width="1"/>
   <g>
-    <text x="672" y="82" fill="#111827" font-size="22" font-weight="800" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">944</text>
+    <text x="672" y="82" fill="#111827" font-size="22" font-weight="800" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">945</text>
     <text x="672" y="98" fill="#4b5563" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">total contributions</text>
 
     <text x="672" y="136" fill="#ef4444" font-size="20" font-weight="800" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" class="glow">24 days</text>

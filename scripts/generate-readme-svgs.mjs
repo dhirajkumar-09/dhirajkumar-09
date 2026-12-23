@@ -11,6 +11,7 @@ const THEMES = {
     cardBg: "#0d1117",
     subCardBg: "#12171f",
     tileBg: "#151a24",
+    shadowBg: "#07090d",
     border: "#252a34",
     subBorder: "#262c38",
     accentBorder: "#7a1d22",
@@ -19,12 +20,12 @@ const THEMES = {
     dim: "#6b7280",
     emptySq: "#161b22",
     levels: ["#161b22", "#4b1114", "#8a1a1f", "#cc272e", "#ff3b3b"],
-    portraitLevels: ["#11151c", "#3b0d10", "#73151a", "#b42026", "#ef3238", "#ff6e6e"],
     barColors: ["#591316", "#78171b", "#961b20", "#b52026", "#d2262c", "#e82d34", "#ff3b3b", "#ff5c5c"],
     waffleColors: ["#ff3b3b", "#cc252c", "#ff7a7a", "#f0f3f6", "#8a1a1f", "#64748b"],
     snakeColors: ["#ffffff", "#ff6e6e", "#ff3b3b", "#cc272e", "#8a1a1f", "#4b1114"],
     accent: "#ff3b3b",
     accentBright: "#ff6e6e",
+    accentDepth: "#5c1215",
     pillBg: "#1a202b",
     monoInvert: "#f3f4f6",
   },
@@ -32,6 +33,7 @@ const THEMES = {
     cardBg: "#ffffff",
     subCardBg: "#f9fafb",
     tileBg: "#f3f4f6",
+    shadowBg: "#e5e7eb",
     border: "#e2e5ea",
     subBorder: "#e5e7eb",
     accentBorder: "#fca5a5",
@@ -40,18 +42,19 @@ const THEMES = {
     dim: "#6b7280",
     emptySq: "#eef1f4",
     levels: ["#eef1f4", "#fecaca", "#f87171", "#dc2626", "#991b1b"],
-    portraitLevels: ["#f3f4f6", "#fcd0d0", "#f89494", "#ef4444", "#c81e1e", "#7f1d1d"],
     barColors: ["#fecaca", "#fca5a5", "#f87171", "#ef4444", "#dc2626", "#b91c1c", "#991b1b", "#7f1d1d"],
     waffleColors: ["#dc2626", "#f87171", "#991b1b", "#374151", "#fca5a5", "#9ca3af"],
     snakeColors: ["#111827", "#dc2626", "#ef4444", "#f87171", "#fca5a5", "#fecaca"],
     accent: "#dc2626",
     accentBright: "#ef4444",
+    accentDepth: "#fecaca",
     pillBg: "#f3f4f6",
     monoInvert: "#111827",
   },
 };
 
 const FONT_MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+const FONT_SANS = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
 
 function esc(str) {
   return String(str)
@@ -83,68 +86,149 @@ function wrapLines(text, maxChars, maxLines = 2) {
   return lines;
 }
 
-// ---------- 20x20 Contribution-Square Code Emblem (< / >) ----------
-function buildCodeEmblemMatrix(gridSize = 20) {
-  const leftChev = new Set([
-    "5,5", "6,5",
-    "4,6", "5,6",
-    "3,7", "4,7",
-    "2,8", "3,8",
-    "2,9", "3,9",
-    "3,10", "4,10",
-    "4,11", "5,11",
-    "5,12", "6,12",
-  ]);
-  const slash = new Set([
-    "11,4", "12,4",
-    "10,5", "11,5",
-    "10,6", "11,6",
-    "9,7", "10,7",
-    "9,8", "10,8",
-    "8,9", "9,9",
-    "8,10", "9,10",
-    "7,11", "8,11",
-    "7,12", "8,12",
-    "6,13", "7,13",
-    "11,14",
-  ]);
-  const rightChev = new Set([
-    "13,5", "14,5",
-    "14,6", "15,6",
-    "15,7", "16,7",
-    "16,8", "17,8",
-    "16,9", "17,9",
-    "15,10", "16,10",
-    "14,11", "15,11",
-    "13,12", "14,12",
-  ]);
-  // Clean 10-row diagonal '/' centered at (9.5, 9) without trailing dot
-  slash.delete("11,14");
-  const cornerPixels = new Set([
-    "1,1", "2,1", "1,2",
-    "17,1", "18,1", "18,2",
-    "1,17", "1,18", "2,18",
-    "18,17", "17,18", "18,18",
-  ]);
-  const accentFrame = new Set([
-    "3,1", "16,1", "1,3", "18,3",
-    "1,16", "18,16", "3,18", "16,18",
-  ]);
+// ---------- 3D Math Helpers for True Perspective SVG Projections ----------
+function project3D([x, y, z], ax, ay, az, cx, cy, scale) {
+  const y1 = y * Math.cos(ax) - z * Math.sin(ax);
+  const z1 = y * Math.sin(ax) + z * Math.cos(ax);
+  const x2 = x * Math.cos(ay) + z1 * Math.sin(ay);
+  const z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
+  const x3 = x2 * Math.cos(az) - y1 * Math.sin(az);
+  const y3 = x2 * Math.sin(az) + y1 * Math.cos(az);
+  const dist = 4.0 / (4.0 - z2);
+  return [cx + x3 * scale * dist, cy + y3 * scale * dist, z2, dist];
+}
 
-  const grid = [];
-  for (let y = 0; y < gridSize; y++) {
-    const row = [];
-    for (let x = 0; x < gridSize; x++) {
-      const k = `${x},${y}`;
-      if (slash.has(k)) row.push(5);
-      else if (leftChev.has(k) || rightChev.has(k)) row.push(4);
-      else if (cornerPixels.has(k)) row.push(3);
-      else if (accentFrame.has(k)) row.push(2);
-      else row.push(0);
-    }
-    grid.push(row);
+function build3DCubesMarkup(t, boxX, boxY, boxSize) {
+  const cx = boxX + boxSize / 2;
+  const cy = boxY + boxSize / 2;
+  const verts = [
+    [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+    [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
+  ];
+  const faces = [
+    [0, 1, 2, 3], [4, 5, 6, 7],
+    [0, 1, 5, 4], [2, 3, 7, 6],
+    [0, 3, 7, 4], [1, 2, 6, 5],
+  ];
+  const edges = [
+    [0, 1], [1, 2], [2, 3], [3, 0],
+    [4, 5], [5, 6], [6, 7], [7, 4],
+    [0, 4], [1, 5], [2, 6], [3, 7],
+  ];
+
+  const N = 32;
+  const dur = "7s";
+
+  // Outer rotating cube frames + inner counter-rotating cube frames
+  const outerFacePts = faces.map(() => []);
+  const innerFacePts = faces.map(() => []);
+  const outerVertX = verts.map(() => []);
+  const outerVertY = verts.map(() => []);
+  const outerVertS = verts.map(() => []);
+  const strutLines = verts.map(() => ({ x1: [], y1: [], x2: [], y2: [] }));
+
+  for (let f = 0; f <= N; f++) {
+    const a = (f / N) * Math.PI * 2;
+    const outerP = verts.map((v) => project3D(v, 0.55 + Math.sin(a) * 0.38, a, 0.22 * Math.cos(a), cx, cy, 46));
+    const innerP = verts.map((v) => project3D(v, -0.45 + Math.cos(a) * 0.4, -a * 1.0, 0.3, cx, cy, 22));
+
+    faces.forEach((idxs, fi) => {
+      outerFacePts[fi].push(idxs.map((i) => `${outerP[i][0].toFixed(1)},${outerP[i][1].toFixed(1)}`).join(" "));
+      innerFacePts[fi].push(idxs.map((i) => `${innerP[i][0].toFixed(1)},${innerP[i][1].toFixed(1)}`).join(" "));
+    });
+
+    verts.forEach((_, vi) => {
+      const [ox, oy, oz, od] = outerP[vi];
+      const [ix, iy] = innerP[vi];
+      const sz = Math.max(4.0, 5.2 * od);
+      outerVertX[vi].push((ox - sz / 2).toFixed(1));
+      outerVertY[vi].push((oy - sz / 2).toFixed(1));
+      outerVertS[vi].push(sz.toFixed(1));
+      strutLines[vi].x1.push(ox.toFixed(1));
+      strutLines[vi].y1.push(oy.toFixed(1));
+      strutLines[vi].x2.push(ix.toFixed(1));
+      strutLines[vi].y2.push(iy.toFixed(1));
+    });
   }
-  return grid;
+
+  // Background 12x12 subtle breathing contribution grid inside the 3D box
+  const bgGrid = [];
+  const gN = 12;
+  const gPitch = 17;
+  const gCell = 13;
+  const gX0 = boxX + 10;
+  const gY0 = boxY + 10;
+  for (let r = 0; r < gN; r++) {
+    for (let c = 0; c < gN; c++) {
+      const dly = (((r * 3 + c * 5) % 14) * 0.25).toFixed(2);
+      bgGrid.push(
+        `<rect x="${gX0 + c * gPitch}" y="${gY0 + r * gPitch}" width="${gCell}" height="${gCell}" rx="2.5" fill="${t.emptySq}" class="bgSq" style="animation-delay:${dly}s"/>`
+      );
+    }
+  }
+
+  // Subtle corner frame squares
+  const corners = [
+    [boxX + 10, boxY + 10], [boxX + boxSize - 18, boxY + 10],
+    [boxX + 10, boxY + boxSize - 18], [boxX + boxSize - 18, boxY + boxSize - 18],
+  ]
+    .map(([x, y], i) => `<rect x="${x}" y="${y}" width="8" height="8" rx="2" fill="${t.accent}" class="live" style="animation-delay:${(i * 0.3).toFixed(1)}s"/>`)
+    .join("");
+
+  // Tesseract connecting struts
+  const strutsMarkup = strutLines
+    .map(
+      (s) =>
+        `<line x1="${s.x1[0]}" y1="${s.y1[0]}" x2="${s.x2[0]}" y2="${s.y2[0]}" stroke="${t.levels[2]}" stroke-width="0.9" stroke-opacity="0.55">` +
+        `<animate attributeName="x1" values="${s.x1.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `<animate attributeName="y1" values="${s.y1.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `<animate attributeName="x2" values="${s.x2.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `<animate attributeName="y2" values="${s.y2.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `</line>`
+    )
+    .join("");
+
+  const outerPolys = faces
+    .map(
+      (_, fi) =>
+        `<polygon points="${outerFacePts[fi][0]}" fill="${t.accent}" fill-opacity="0.11" stroke="${t.accentBright}" stroke-width="1.5" stroke-linejoin="round">` +
+        `<animate attributeName="points" values="${outerFacePts[fi].join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `</polygon>`
+    )
+    .join("");
+
+  const innerPolys = faces
+    .map(
+      (_, fi) =>
+        `<polygon points="${innerFacePts[fi][0]}" fill="${t.accent}" fill-opacity="0.24" stroke="${t.monoInvert}" stroke-width="1.35" stroke-opacity="0.88" stroke-linejoin="round">` +
+        `<animate attributeName="points" values="${innerFacePts[fi].join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `</polygon>`
+    )
+    .join("");
+
+  // Glowing contribution-square vertices on the outer 3D cube corners
+  const vertSquares = verts
+    .map((_, vi) => {
+      const col = vi % 2 === 0 ? t.monoInvert : t.accentBright;
+      return (
+        `<rect x="${outerVertX[vi][0]}" y="${outerVertY[vi][0]}" width="${outerVertS[vi][0]}" height="${outerVertS[vi][0]}" rx="1.4" fill="${col}">` +
+        `<animate attributeName="x" values="${outerVertX[vi].join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `<animate attributeName="y" values="${outerVertY[vi].join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `<animate attributeName="width" values="${outerVertS[vi].join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `<animate attributeName="height" values="${outerVertS[vi].join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
+        `</rect>`
+      );
+    })
+    .join("");
+
+  return `
+  ${bgGrid.join("")}
+  ${corners}
+  ${strutsMarkup}
+  ${outerPolys}
+  ${innerPolys}
+  ${vertSquares}
+  <text x="${cx}" y="${boxY + boxSize - 10}" text-anchor="middle" fill="${t.dim}" font-size="9.5" font-weight="600" letter-spacing="1.4" font-family="${FONT_MONO}">3D · CODE · CRAFT</text>`;
 }
 
 // ---------- 5x7 Pixel Font ----------
@@ -270,7 +354,7 @@ async function fetchLeetCodeData() {
 }
 
 async function gatherGitHubData() {
-  let user = { avatar_url: "https://avatars.githubusercontent.com/u/263217583?v=4", public_repos: 32 };
+  let user = { public_repos: 32 };
   let ownRepos = [];
   try {
     user = await fetchJson(`https://api.github.com/users/${USERNAME}`);
@@ -286,9 +370,7 @@ async function gatherGitHubData() {
     }
   }
 
-  let avatarPng = null;
-
-  let commits = 827;
+  let commits = 832;
   let prs = 37;
   let issues = 42;
   let totalStars = ownRepos.length ? ownRepos.reduce((s, r) => s + r.stargazers_count, 0) : 19;
@@ -460,7 +542,6 @@ async function gatherGitHubData() {
 
   return {
     user,
-    avatarPng,
     stats: {
       commits,
       prs,
@@ -471,10 +552,10 @@ async function gatherGitHubData() {
     languages: languages.length
       ? languages
       : [
-          { name: "JavaScript", pct: 57.5 },
-          { name: "Python", pct: 17.4 },
+          { name: "JavaScript", pct: 57.7 },
+          { name: "Python", pct: 17.3 },
           { name: "TypeScript", pct: 13.7 },
-          { name: "HTML/CSS", pct: 6.0 },
+          { name: "HTML/CSS", pct: 5.8 },
           { name: "Java", pct: 4.2 },
           { name: "C++", pct: 1.0 },
         ],
@@ -490,55 +571,25 @@ async function gatherGitHubData() {
 
 // ---------- SVG Card Builders ----------
 
-function renderHeader(t, title, cmd = "", rightBadge = "") {
+function renderHeader(t, title, subtitle = "", rightBadge = "") {
   return `
   <rect x="20" y="18" width="9" height="9" rx="2" fill="${t.accent}"/>
   <text x="36" y="26.5" fill="${t.text}" font-size="13" font-weight="700" font-family="${FONT_MONO}">${esc(title)}</text>
-  ${cmd ? `<text x="${36 + title.length * 8.2 + 12}" y="26.5" fill="${t.muted}" font-size="12" font-family="${FONT_MONO}">${esc(cmd)}</text>` : ""}
-  ${rightBadge ? `<text x="818" y="26.5" text-anchor="end" fill="${t.muted}" font-size="12" font-family="${FONT_MONO}">${esc(rightBadge)}</text>` : ""}`;
+  ${subtitle ? `<text x="${36 + title.length * 8.2 + 12}" y="26.5" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">${esc(subtitle)}</text>` : ""}
+  ${rightBadge ? `<text x="818" y="26.5" text-anchor="end" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">${esc(rightBadge)}</text>` : ""}`;
 }
 
 function buildHeroSvg(data, mode) {
   const t = THEMES[mode];
   const W = 840;
   const H = 268;
-  const gridN = 20;
-  const emblem = buildCodeEmblemMatrix(gridN);
-  const cell = 9;
-  const pitch = 11;
-  const pX0 = 25;
-  const pY0 = 24;
+  const boxX = 20;
+  const boxY = 20;
+  const boxSize = 228;
 
-  const emblemColors = [
-    t.emptySq,
-    t.levels[1],
-    t.levels[2],
-    t.levels[3],
-    t.accent,
-    mode === "dark" ? "#ffffff" : "#991b1b",
-  ];
-
-  const emblemSquares = [];
-  for (let y = 0; y < emblem.length; y++) {
-    for (let x = 0; x < emblem[y].length; x++) {
-      const lvl = emblem[y][x];
-      const fill = emblemColors[lvl];
-      if (lvl === 0) {
-        const bgDelay = (((x * 3 + y * 5) % 14) * 0.25).toFixed(2);
-        emblemSquares.push(
-          `<rect x="${pX0 + x * pitch}" y="${pY0 + y * pitch}" width="${cell}" height="${cell}" rx="2" fill="${fill}" class="bgSq" style="animation-delay:${bgDelay}s"/>`
-        );
-      } else {
-        const delay = ((x * 0.045 + y * 0.04)).toFixed(2);
-        emblemSquares.push(
-          `<rect x="${pX0 + x * pitch}" y="${pY0 + y * pitch}" width="${cell}" height="${cell}" rx="2" fill="${fill}" class="sq" style="animation-delay:${delay}s"/>`
-        );
-      }
-    }
-  }
-
+  // 3D Extruded pixel banner "DHIRAJ"
   const letters = ["D", "H", "I", "R", "A", "J"];
-  const nX0 = 282;
+  const nX0 = 280;
   const nY0 = 36;
   const nCell = 11;
   const nPitch = 13;
@@ -563,10 +614,12 @@ function buildHeroSvg(data, mode) {
       const x = nX0 + c * nPitch;
       const y = nY0 + r * nPitch;
       if (litMap.has(`${c},${r}`)) {
-        const delay = (c * 0.035 + r * 0.03).toFixed(2);
+        const delay = (c * 0.038 + r * 0.032).toFixed(2);
         const shade = (c + r) % 4 === 0 ? t.accentBright : t.accent;
+        // 3D extruded base depth block + animated lifted top face
         nameSquares.push(
-          `<rect x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2" fill="${shade}" class="nSq" style="animation-delay:${delay}s"/>`
+          `<rect x="${x + 2.2}" y="${y + 2.5}" width="${nCell}" height="${nCell}" rx="2" fill="${t.accentDepth}"/>` +
+          `<rect x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2" fill="${shade}" class="n3d" style="animation-delay:${delay}s"/>`
         );
       } else {
         const bgDelay = (((c * 5 + r * 3) % 16) * 0.25).toFixed(2);
@@ -577,22 +630,17 @@ function buildHeroSvg(data, mode) {
     }
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dhiraj Kumar — contribution square hero banner">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dhiraj Kumar — 3D contribution square hero">
   <style>
-    @keyframes sqWave {
-      0%, 54% { opacity: 1; transform: scale(1); }
-      66%, 72% { opacity: 0.26; transform: scale(0.76); }
-      88%, 100% { opacity: 1; transform: scale(1); }
-    }
-    @keyframes nameWave {
-      0%, 54% { opacity: 1; transform: scale(1); }
-      66%, 72% { opacity: 0.28; transform: scale(0.74); }
-      84% { opacity: 1; transform: scale(1.08); }
-      90%, 100% { opacity: 1; transform: scale(1); }
+    @keyframes lift3D {
+      0%, 54% { transform: translate(0, 0) scale(1); opacity: 1; }
+      66%, 72% { transform: translate(2px, 2px) scale(0.84); opacity: 0.35; }
+      84% { transform: translate(-2px, -3px) scale(1.06); opacity: 1; }
+      92%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
     }
     @keyframes shimmerBg {
-      0%, 100% { opacity: 0.55; }
-      50% { opacity: 0.92; }
+      0%, 100% { opacity: 0.48; }
+      50% { opacity: 0.9; }
     }
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -602,17 +650,12 @@ function buildHeroSvg(data, mode) {
       0%, 49% { opacity: 1; }
       50%, 100% { opacity: 0; }
     }
-    .sq {
+    .n3d {
       transform-box: fill-box;
       transform-origin: center;
-      animation: sqWave 8s ease-in-out infinite both;
+      animation: lift3D 7.5s ease-in-out infinite both;
     }
-    .nSq {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: nameWave 8s ease-in-out infinite both;
-    }
-    .bgSq { animation: shimmerBg 4s ease-in-out infinite; }
+    .bgSq { animation: shimmerBg 3.8s ease-in-out infinite; }
     .live {
       transform-box: fill-box;
       transform-origin: center;
@@ -623,13 +666,13 @@ function buildHeroSvg(data, mode) {
   <defs>
     <clipPath id="subReveal">
       <rect x="${nX0 + 13}" y="168" width="520" height="26">
-        <animate attributeName="width" values="520;520;0;520" keyTimes="0;0.62;0.70;0.88" dur="8s" repeatCount="indefinite"/>
+        <animate attributeName="width" values="520;520;0;520" keyTimes="0;0.64;0.72;0.88" dur="7.5s" repeatCount="indefinite"/>
       </rect>
     </clipPath>
   </defs>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
-  <rect x="${pX0 - 4}" y="${pY0 - 4}" width="${gridN * pitch + 7}" height="${gridN * pitch + 7}" rx="8" fill="${t.subCardBg}" stroke="${t.subBorder}"/>
-  ${emblemSquares.join("\n  ")}
+  <rect x="${boxX}" y="${boxY}" width="${boxSize}" height="${boxSize}" rx="10" fill="${t.subCardBg}" stroke="${t.subBorder}"/>
+  ${build3DCubesMarkup(t, boxX, boxY, boxSize)}
   ${nameSquares.join("\n  ")}
   <g>
     <g clip-path="url(#subReveal)">
@@ -649,69 +692,81 @@ function buildHeroSvg(data, mode) {
 function buildAboutSvg(data, mode) {
   const t = THEMES[mode];
   const W = 840;
-  const H = 218;
+  const H = 224;
 
-  const kvRows = [
-    { key: "role", val: "2nd-year CSE (IoT) · Full-Stack & AI" },
-    { key: "building", val: "EduForge & Stadium Command Centre" },
-    { key: "practice", val: `DSA daily on LeetCode (${data.leetcode.total}+ solved)` },
-    { key: "stack", val: "Java, Python, C++, React, TypeScript" },
-    { key: "goal", val: "SDE @ top product co. -> startup" },
+  // Fresh 2x2 Bento Highlights on the right (NO timeline, NO terminal commands!)
+  const bento = [
+    { tag: "BUILDING", title: "EduForge & Stadium", sub: "AI & real-time dashboards" },
+    { tag: "PRACTICE", title: `${data.leetcode.total}+ LeetCode`, sub: "Daily DSA in Python & Java" },
+    { tag: "CORE STACK", title: "React · TS · Python", sub: "Java · C++ · Firebase" },
+    { tag: "GOAL", title: "Product SDE", sub: "Then build my own startup" },
   ];
 
-  const kvSvg = kvRows
-    .map((r, i) => {
-      const y = 78 + i * 28;
-      const delay = (i * 0.14).toFixed(2);
+  const bentoSvg = bento
+    .map((b, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const x = 424 + col * 198;
+      const y = 56 + row * 76;
+      const bw = 186;
+      const bh = 66;
+      const delay = (idx * 0.22).toFixed(2);
       return `
-  <g class="kv" style="animation-delay:${delay}s">
-    <rect x="444" y="${y - 9}" width="8" height="8" rx="1.6" fill="${i === 0 ? t.accentBright : t.accent}" class="sqDot" style="animation-delay:${delay}s"/>
-    <text x="460" y="${y}" fill="${t.muted}" font-size="11.5" font-weight="600" font-family="${FONT_MONO}">${esc(r.key)}</text>
-    <text x="534" y="${y}" fill="${t.text}" font-size="12" font-family="${FONT_MONO}">${esc(r.val)}</text>
+  <rect x="${x + 2}" y="${y + 3}" width="${bw}" height="${bh}" rx="8" fill="${t.shadowBg}"/>
+  <g class="bento" style="animation-delay:${delay}s">
+    <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="8" fill="${t.subCardBg}" stroke="${t.subBorder}" class="bBorder" style="animation-delay:${delay}s"/>
+    <rect x="${x + 12}" y="${y + 12}" width="6" height="6" rx="1.2" fill="${t.accent}" class="sqDot" style="animation-delay:${delay}s"/>
+    <text x="${x + 23}" y="${y + 18}" fill="${t.accentBright}" font-size="9.5" font-weight="700" letter-spacing="0.9" font-family="${FONT_MONO}">${esc(b.tag)}</text>
+    <text x="${x + 12}" y="${y + 37}" fill="${t.text}" font-size="12.5" font-weight="700" font-family="${FONT_SANS}">${esc(b.title)}</text>
+    <text x="${x + 12}" y="${y + 53}" fill="${t.muted}" font-size="10.5" font-family="${FONT_SANS}">${esc(b.sub)}</text>
   </g>`;
     })
     .join("");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="About Dhiraj Kumar">
   <style>
+    @keyframes bentoFloat {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-1.5px, -2.5px); }
+    }
+    @keyframes borderPulse {
+      0%, 100% { stroke: ${t.subBorder}; }
+      50% { stroke: ${t.accentBorder}; }
+    }
     @keyframes sqBlink {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
+      50% { opacity: 0.4; transform: scale(0.75); }
     }
-    @keyframes kvSlide {
-      0%, 58% { opacity: 1; transform: translateX(0); }
-      68%, 74% { opacity: 0.78; transform: translateX(-3px); }
-      90%, 100% { opacity: 1; transform: translateX(0); }
-    }
+    .bento { animation: bentoFloat 4.2s ease-in-out infinite; }
+    .bBorder { animation: borderPulse 4.2s ease-in-out infinite; }
     .sqDot {
       transform-box: fill-box;
       transform-origin: center;
-      animation: sqBlink 2.2s ease-in-out infinite;
+      animation: sqBlink 2s ease-in-out infinite;
     }
-    .kv { animation: kvSlide 8.5s ease-in-out infinite both; }
   </style>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
-  ${renderHeader(t, "about", "cat ~/about.json", "Patna, India")}
+  ${renderHeader(t, "about", "", "CSE (IoT) · Patna, India")}
   <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
 
-  <!-- Left column: concise developer bio (no timeline) -->
-  <text x="24" y="76" fill="${t.accentBright}" font-size="12" font-weight="700" font-family="${FONT_MONO}">// learning by building</text>
-  <text x="24" y="102" fill="${t.text}" font-size="12.5" font-family="${FONT_MONO}">Shipping real full-stack &amp; AI products instead</text>
-  <text x="24" y="121" fill="${t.text}" font-size="12.5" font-family="${FONT_MONO}">of passively watching tutorials. Sharpening</text>
-  <text x="24" y="140" fill="${t.text}" font-size="12.5" font-family="${FONT_MONO}">problem-solving daily on LeetCode &amp; GitHub.</text>
-  <rect x="24" y="162" width="236" height="28" rx="6" fill="${t.pillBg}" stroke="${t.accentBorder}"/>
-  <rect x="36" y="172" width="8" height="8" rx="1.6" fill="${t.accent}" class="sqDot"/>
-  <text x="52" y="180" fill="${t.text}" font-size="11.5" font-weight="600" font-family="${FONT_MONO}">Consistency over intensity.</text>
+  <text x="24" y="76" fill="${t.accentBright}" font-size="12" font-weight="700" letter-spacing="0.4" font-family="${FONT_MONO}">LEARNING BY BUILDING</text>
+  <text x="24" y="102" fill="${t.text}" font-size="16" font-weight="700" font-family="${FONT_SANS}">Shipping real products,</text>
+  <text x="24" y="123" fill="${t.text}" font-size="16" font-weight="700" font-family="${FONT_SANS}">not just watching tutorials.</text>
+  <text x="24" y="150" fill="${t.muted}" font-size="12" font-family="${FONT_SANS}">Second-year engineering student crafting full-stack</text>
+  <text x="24" y="167" fill="${t.muted}" font-size="12" font-family="${FONT_SANS}">and AI-powered apps while sharpening DSA daily.</text>
 
-  <line x1="422" y1="54" x2="422" y2="${H - 20}" stroke="${t.border}" stroke-width="1"/>
-  ${kvSvg}
+  <rect x="24" y="182" width="218" height="24" rx="6" fill="${t.pillBg}" stroke="${t.accentBorder}"/>
+  <rect x="35" y="191" width="6" height="6" rx="1.2" fill="${t.accent}" class="sqDot"/>
+  <text x="48" y="198" fill="${t.text}" font-size="11" font-weight="600" font-family="${FONT_SANS}">Consistency over intensity.</text>
+
+  ${bentoSvg}
 </svg>`;
 }
 
 function buildStackSvg(mode) {
   const t = THEMES[mode];
   const W = 840;
-  const H = 236;
+  const H = 238;
   const items = [
     { name: "Java", path: `<path fill="#f89820" d="M8.85 17.5s-.94.55.67.73c1.94.22 2.94.19 5.08-.22 0 0 .56.35 1.35.66-4.81 2.06-10.89-.12-7.1-1.17zm-.59-2.69s-1.05.78.55.94c2.08.22 3.72.23 6.56-.31 0 0 .39.4 1.01.62-5.82 1.7-12.3.13-8.12-1.25z"/><path fill="#5382a1" d="M13.3 10.62c1.19 1.37-.31 2.6-.31 2.6s3.03-1.56 1.64-3.52c-1.3-1.82-2.29-2.73 3.09-5.86 0 0-8.44 2.11-4.42 6.78z"/><path fill="#f89820" d="M19.34 19.5s.69.57-.76 1.01c-2.76.84-11.51 1.09-13.94.03-.87-.38.76-.91 1.28-1.02.53-.12.84-.1.84-.1-.97-.68-6.25 1.34-2.68 1.92 9.73 1.58 17.73-.71 15.26-1.84z"/><path fill="#5382a1" d="M9.31 12.1s-4.45 1.06-1.58 1.44c1.21.16 3.63.12 5.88-.06 1.84-.15 3.69-.48 3.69-.48s-.65.28-1.12.6c-4.53 1.19-13.28.64-10.77-.58 2.12-1.03 3.9-.92 3.9-.92zm8.02 4.46c4.6-2.39 2.47-4.69.99-4.38-.36.08-.53.14-.53.14s.14-.21.4-.31c2.99-1.05 5.29 3.1-.96 4.74 0 0 .07-.06.1-.19z"/><path fill="#f89820" d="M14.77 2s2.55 2.55-2.42 6.47c-3.98 3.15-.91 4.94 0 6.99-2.33-2.1-4.04-3.95-2.89-5.67 1.68-2.52 6.33-3.75 5.31-7.79z"/>` },
     { name: "Python", path: `<path fill="#3776ab" d="M11.91 2C7.05 2 7.36 4.1 7.36 4.1v2.18h4.64v.65H5.52S2.4 6.58 2.4 11.49c0 4.9 2.72 4.73 2.72 4.73h1.63v-2.28s-.09-2.72 2.68-2.72h4.61s2.59.04 2.59-2.5V4.52S16.95 2 11.91 2zm-2.56 1.47a.84.84 0 1 1 0 1.68.84.84 0 0 1 0-1.68z"/><path fill="#ffd43b" d="M12.09 22c4.86 0 4.55-2.1 4.55-2.1v-2.18H12v-.65h6.48s3.12.35 3.12-4.56c0-4.9-2.72-4.73-2.72-4.73h-1.63v2.28s.09 2.72-2.68 2.72H9.96s-2.59-.04-2.59 2.5v4.2S7.05 22 12.09 22zm2.56-1.47a.84.84 0 1 1 0-1.68.84.84 0 0 1 0 1.68z"/>` },
@@ -737,8 +792,9 @@ function buildStackSvg(mode) {
       const row = Math.floor(idx / 8);
       const x = 38 + col * 98;
       const y = 62 + row * 82;
-      const delay = ((col + row) * 0.09).toFixed(2);
+      const delay = ((col + row) * 0.14).toFixed(2);
       return `
+  <rect x="${x + 16}" y="${y + 3}" width="44" height="44" rx="9" fill="${t.shadowBg}"/>
   <g class="tile" style="animation-delay:${delay}s">
     <rect x="${x + 14}" y="${y}" width="44" height="44" rx="9" fill="${t.tileBg}" stroke="${t.subBorder}" class="tbox" style="animation-delay:${delay}s"/>
     <svg x="${x + 24}" y="${y + 10}" width="24" height="24" viewBox="0 0 24 24">${it.path}</svg>
@@ -749,25 +805,25 @@ function buildStackSvg(mode) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tech stack — 16 technologies">
   <style>
-    @keyframes tilePop {
-      0%, 58% { opacity: 1; transform: translateY(0) scale(1); }
-      68%, 74% { opacity: 0.65; transform: translateY(3px) scale(0.92); }
-      84% { opacity: 1; transform: translateY(-2px) scale(1.05); }
-      92%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+    @keyframes tile3D {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      35% { transform: translate(-2px, -4px) scale(1.06); }
+      70% { transform: translate(0, 0) scale(1); }
     }
     @keyframes borderGlow {
-      0%, 30%, 70%, 100% { stroke: ${t.subBorder}; }
-      48% { stroke: ${t.accentBorder}; }
+      0%, 100% { stroke: ${t.subBorder}; }
+      35% { stroke: ${t.accentBright}; }
+      70% { stroke: ${t.subBorder}; }
     }
     .tile {
       transform-box: fill-box;
       transform-origin: center;
-      animation: tilePop 8.5s ease-in-out infinite both;
+      animation: tile3D 4.5s ease-in-out infinite both;
     }
-    .tbox { animation: borderGlow 8.5s ease-in-out infinite both; }
+    .tbox { animation: borderGlow 4.5s ease-in-out infinite both; }
   </style>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
-  ${renderHeader(t, "stack", "ls ~/stack | wc -l", "16")}
+  ${renderHeader(t, "stack", "", "16 technologies")}
   <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
   ${tiles}
 </svg>`;
@@ -792,7 +848,7 @@ function buildStatsAndLanguagesSvg(data, mode) {
   const maxBricks = 10;
   const barW = 44;
   const brickH = 9;
-  const brickGap = 3;
+  const brickGap = 3.2;
   const baseBottomY = 208;
 
   const barsSvg = metrics
@@ -804,8 +860,11 @@ function buildStatsAndLanguagesSvg(data, mode) {
       for (let b = 0; b < bricksCount; b++) {
         const by = baseBottomY - (b + 1) * brickH - b * brickGap;
         const cIdx = Math.min(t.barColors.length - 1, Math.floor((b / Math.max(1, bricksCount - 1)) * (t.barColors.length - 1)));
-        const delay = (i * 0.12 + b * 0.065).toFixed(2);
-        bricks += `<rect x="${bx}" y="${by}" width="${barW}" height="${brickH}" rx="2" fill="${t.barColors[cIdx]}" class="sq" style="animation-delay:${delay}s"/>`;
+        const delay = (i * 0.14 + b * 0.075).toFixed(2);
+        // 3D depth bevel + animated brick lift
+        bricks +=
+          `<rect x="${bx + 2}" y="${by + 2}" width="${barW}" height="${brickH}" rx="2" fill="${t.accentDepth}"/>` +
+          `<rect x="${bx}" y="${by}" width="${barW}" height="${brickH}" rx="2" fill="${t.barColors[cIdx]}" class="brick3d" style="animation-delay:${delay}s"/>`;
       }
       const topLabelY = baseBottomY - bricksCount * (brickH + brickGap) - 7;
       return `
@@ -844,8 +903,11 @@ function buildStatsAndLanguagesSvg(data, mode) {
       const row = Math.floor(idx / 10);
       const x = wX0 + col * wPitch;
       const y = wY0 + row * wPitch;
-      const delay = ((col + row) * 0.055).toFixed(2);
-      return `<rect x="${x}" y="${y}" width="${wSize}" height="${wSize}" rx="3" fill="${color}" class="sq" style="animation-delay:${delay}s"/>`;
+      const delay = ((col + row) * 0.06).toFixed(2);
+      return (
+        `<rect x="${x + 1.5}" y="${y + 1.8}" width="${wSize}" height="${wSize}" rx="3" fill="${t.shadowBg}"/>` +
+        `<rect x="${x}" y="${y}" width="${wSize}" height="${wSize}" rx="3" fill="${color}" class="sq3d" style="animation-delay:${delay}s"/>`
+      );
     })
     .join("");
 
@@ -863,16 +925,27 @@ function buildStatsAndLanguagesSvg(data, mode) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="GitHub Stats and Top Languages">
   <style>
-    @keyframes sqIn {
-      0%, 56% { opacity: 1; transform: scale(1); }
-      68%, 74% { opacity: 0.24; transform: scale(0.72); }
-      84% { opacity: 1; transform: scale(1.07); }
-      92%, 100% { opacity: 1; transform: scale(1); }
+    @keyframes brickWave {
+      0%, 52% { transform: translate(0, 0) scale(1); opacity: 1; }
+      64%, 72% { transform: translate(1.5px, 2px) scale(0.76); opacity: 0.28; }
+      84% { transform: translate(-1.5px, -2.5px) scale(1.07); opacity: 1; }
+      92%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
     }
-    .sq {
+    @keyframes waffleFlip {
+      0%, 48% { transform: scale(1); opacity: 1; }
+      62% { transform: scaleY(0.15) scaleX(0.85); opacity: 0.35; }
+      78% { transform: scale(1.08); opacity: 1; }
+      90%, 100% { transform: scale(1); opacity: 1; }
+    }
+    .brick3d {
       transform-box: fill-box;
       transform-origin: center;
-      animation: sqIn 8.5s ease-in-out infinite both;
+      animation: brickWave 6.5s ease-in-out infinite both;
+    }
+    .sq3d {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: waffleFlip 6.5s ease-in-out infinite both;
     }
   </style>
   <rect x="0.5" y="0.5" width="${leftW - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
@@ -892,7 +965,6 @@ function buildStatsAndLanguagesSvg(data, mode) {
 
 // ---------- Snake Path Generator for Streak Heatmap ----------
 function buildSnakeTour(numWeeks, activeCoords) {
-  // Active cells sorted cleanly, traversed via smooth Manhattan 1-cell steps
   const remaining = new Map();
   for (const [w, d] of activeCoords) {
     remaining.set(`${w},${d}`, [w, d]);
@@ -903,7 +975,6 @@ function buildSnakeTour(numWeeks, activeCoords) {
   let cw = 0;
   let cd = 0;
   if (activeCoords.length > 0) {
-    // Start near first active cell
     const sorted = [...activeCoords].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     [cw, cd] = sorted[0];
   }
@@ -913,7 +984,6 @@ function buildSnakeTour(numWeeks, activeCoords) {
     remaining.delete(`${cw},${cd}`);
   }
 
-  // Greedy nearest-neighbor with Manhattan stepping covering full 52w year
   while (remaining.size > 0 && path.length < 520) {
     let bestKey = null;
     let bestDist = Infinity;
@@ -1013,7 +1083,6 @@ function buildStreakSvg(data, mode) {
       const baseFill = t.levels[Math.min(4, Math.max(0, entry.level))];
       const stepIdx = eatenAt.get(`${w},${d}`);
       if (entry.level > 0 && typeof stepIdx === "number") {
-        // Cell stays lit until snake eats it, then dims to emptySq and pops back at 94%
         const eatT = Math.min(0.88, Math.max(0.02, (stepIdx / totalSteps) * 0.88));
         const afterT = Math.min(0.90, eatT + 0.015).toFixed(3);
         const eatTStr = eatT.toFixed(3);
@@ -1026,8 +1095,6 @@ function buildStreakSvg(data, mode) {
     }
   }
 
-  // Build 6-segment animated snake (head + 5 tapering body squares)
-  // Pad snake path at end so it holds briefly before looping back
   const snakeSvg = t.snakeColors
     .map((segColor, idx) => {
       const segSize = Math.max(5.2, 9.4 - idx * 0.75);
@@ -1040,7 +1107,6 @@ function buildStreakSvg(data, mode) {
         xs.push((gridX0 + sw * pitch + offset).toFixed(1));
         ys.push((gridY0 + sd * pitch + offset).toFixed(1));
       }
-      // Hold at end briefly, then loop cleanly
       const lastX = xs[xs.length - 1];
       const lastY = ys[ys.length - 1];
       const holdSteps = Math.max(8, Math.round(xs.length * 0.12));
@@ -1062,12 +1128,12 @@ function buildStreakSvg(data, mode) {
   <style>
     @keyframes streakGlow {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.72; }
+      50% { opacity: 0.68; }
     }
-    .glow { animation: streakGlow 2.4s ease-in-out infinite; }
+    .glow { animation: streakGlow 2.2s ease-in-out infinite; }
   </style>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
-  ${renderHeader(t, "streak", "snk · contributions · 52w", rangeStr)}
+  ${renderHeader(t, "streak", "52-week contribution snake", rangeStr)}
   <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
   <text x="22" y="${gridY0 + 1 * pitch + 7}" fill="${t.muted}" font-size="10" font-family="${FONT_MONO}">Mon</text>
   <text x="22" y="${gridY0 + 3 * pitch + 7}" fill="${t.muted}" font-size="10" font-family="${FONT_MONO}">Wed</text>
@@ -1079,7 +1145,7 @@ function buildStreakSvg(data, mode) {
   <rect x="${gridX0}" y="164" width="0" height="5" rx="2.5" fill="${t.accent}">
     <animate attributeName="width" values="0;${barWidth};${barWidth};0" keyTimes="0;0.88;0.94;1" dur="${durSec}s" repeatCount="indefinite"/>
   </rect>
-  <text x="${gridX0}" y="186" fill="${t.dim}" font-size="10" font-family="${FONT_MONO}">snake eats contribution squares · resets every ${durSec}s</text>
+  <text x="${gridX0}" y="186" fill="${t.dim}" font-size="10" font-family="${FONT_MONO}">animated contribution snake · resets every ${durSec}s</text>
 
   <line x1="656" y1="54" x2="656" y2="${H - 20}" stroke="${t.border}" stroke-width="1"/>
   <g>
@@ -1101,7 +1167,7 @@ function buildLeetCodeSvg(data, mode) {
   const W = 840;
   const H = 198;
 
-  // Segmented 16-square ring around total solved
+  // Rotating 16-square chase ring around solved count
   const cx = 86;
   const cy = 118;
   const r = 44;
@@ -1109,20 +1175,19 @@ function buildLeetCodeSvg(data, mode) {
   const totalSegs = 16;
   const litSegs = Math.max(5, Math.min(totalSegs, Math.round((lc.total / 240) * totalSegs)));
   for (let i = 0; i < totalSegs; i++) {
-    const angle = ((i / totalSegs) * Math.PI * 2) - Math.PI / 2;
+    const angle = (i / totalSegs) * Math.PI * 2 - Math.PI / 2;
     const sx = cx + Math.cos(angle) * r - 4;
     const sy = cy + Math.sin(angle) * r - 4;
     const deg = ((angle * 180) / Math.PI + 90).toFixed(1);
     const isLit = i < litSegs;
     const fill = isLit ? (i === litSegs - 1 ? t.accentBright : t.accent) : t.emptySq;
-    const delay = (i * 0.08).toFixed(2);
-    const cls = isLit ? ` class="sq" style="animation-delay:${delay}s"` : "";
+    const delay = (i * 0.14).toFixed(2);
+    const cls = isLit ? "ringChase" : "ringDim";
     ringSquares.push(
-      `<rect x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="8" height="8" rx="1.8" transform="rotate(${deg} ${(sx + 4).toFixed(1)} ${(sy + 4).toFixed(1)})" fill="${fill}"${cls}/>`
+      `<rect x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="8" height="8" rx="1.8" transform="rotate(${deg} ${(sx + 4).toFixed(1)} ${(sy + 4).toFixed(1)})" fill="${fill}" class="${cls}" style="animation-delay:${delay}s"/>`
     );
   }
 
-  // Difficulty horizontal brick bars
   const diffs = [
     { label: "Easy", ...lc.easy, color: t.accent },
     { label: "Medium", ...lc.medium, color: t.accentBright },
@@ -1139,7 +1204,7 @@ function buildLeetCodeSvg(data, mode) {
         const bx = 176 + b * 14;
         const isLit = b < filled;
         const fill = isLit ? d.color : t.emptySq;
-        const delay = (idx * 0.14 + b * 0.05).toFixed(2);
+        const delay = (idx * 0.16 + b * 0.055).toFixed(2);
         const cls = isLit ? ` class="sq" style="animation-delay:${delay}s"` : "";
         rowBricks += `<rect x="${bx}" y="${y + 8}" width="11" height="9" rx="2" fill="${fill}"${cls}/>`;
       }
@@ -1150,7 +1215,6 @@ function buildLeetCodeSvg(data, mode) {
     })
     .join("");
 
-  // 28-week recent LeetCode heatmap on the right (x=444..816)
   const hmCols = 28;
   const maxCol = lc.heatmap.length ? Math.max(...lc.heatmap.map((c) => c.x)) : 51;
   const minCol = maxCol - hmCols + 1;
@@ -1173,7 +1237,7 @@ function buildLeetCodeSvg(data, mode) {
       else if (op > 0.35) lvl = 2;
       else if (op > 0.18) lvl = 1;
       const fill = t.levels[lvl];
-      const delay = ((col * 0.04 + row * 0.03)).toFixed(2);
+      const delay = (col * 0.045 + row * 0.035).toFixed(2);
       const cls = lvl > 0 ? ` class="sq" style="animation-delay:${delay}s"` : "";
       hmSquares.push(`<rect x="${x}" y="${y}" width="${hmSize}" height="${hmSize}" rx="2" fill="${fill}"${cls}/>`);
     }
@@ -1182,19 +1246,29 @@ function buildLeetCodeSvg(data, mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="LeetCode DSA Progress — ${lc.total} solved">
   <style>
     @keyframes lcPop {
-      0%, 58% { opacity: 1; transform: scale(1); }
-      68%, 74% { opacity: 0.25; transform: scale(0.74); }
-      86% { opacity: 1; transform: scale(1.08); }
+      0%, 52% { opacity: 1; transform: scale(1); }
+      66%, 72% { opacity: 0.25; transform: scale(0.72); }
+      84% { opacity: 1; transform: scale(1.1); }
       92%, 100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes chase {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      25% { opacity: 0.45; transform: scale(0.84); }
+      50% { opacity: 1; transform: scale(1.18); }
     }
     .sq {
       transform-box: fill-box;
       transform-origin: center;
-      animation: lcPop 8.5s ease-in-out infinite both;
+      animation: lcPop 7s ease-in-out infinite both;
+    }
+    .ringChase {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: chase 2.4s ease-in-out infinite;
     }
   </style>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
-  ${renderHeader(t, "leetcode", `dsa · ${lc.username}`, `Rank ${lc.rank}`)}
+  ${renderHeader(t, "leetcode", `@${lc.username}`, `Rank ${lc.rank}`)}
   <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
   ${ringSquares.join("")}
   <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="${t.text}" font-size="24" font-weight="800" font-family="${FONT_MONO}">${lc.total}</text>
@@ -1219,7 +1293,7 @@ function buildProjectsSvg(data, mode) {
       const y = 56 + row * 116;
       const cw = 392;
       const ch = 104;
-      const delay = (idx * 0.16).toFixed(2);
+      const delay = (idx * 0.35).toFixed(2);
       const lines = wrapLines(p.desc, 48, 2);
 
       const sqAccent = `
@@ -1228,8 +1302,9 @@ function buildProjectsSvg(data, mode) {
       <rect x="${x + cw - 16}" y="${y + 14}" width="6" height="6" rx="1.2" fill="${t.accent}" class="dot" style="animation-delay:${(idx * 0.2 + 0.5).toFixed(2)}s"/>`;
 
       return `
+  <rect x="${x + 2.5}" y="${y + 3.5}" width="${cw}" height="${ch}" rx="9" fill="${t.shadowBg}"/>
   <g class="pcard" style="animation-delay:${delay}s">
-    <rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="9" fill="${t.subCardBg}" stroke="${t.subBorder}"/>
+    <rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="9" fill="${t.subCardBg}" stroke="${t.subBorder}" class="pBorder" style="animation-delay:${delay}s"/>
     <rect x="${x + 14}" y="${y + 15}" width="10" height="10" rx="2" fill="${t.accent}"/>
     <text x="${x + 30}" y="${y + 24}" fill="${t.text}" font-size="13.5" font-weight="700" font-family="${FONT_MONO}">${esc(p.name)}</text>
     <rect x="${x + 30 + p.name.length * 8.4 + 10}" y="${y + 12}" width="46" height="16" rx="4" fill="${t.pillBg}" stroke="${t.subBorder}"/>
@@ -1245,18 +1320,22 @@ function buildProjectsSvg(data, mode) {
     })
     .join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pinned Projects">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Featured Projects">
   <style>
-    @keyframes cardBuild {
-      0%, 58% { opacity: 1; transform: translateY(0); }
-      68%, 74% { opacity: 0.85; transform: translateY(3px); }
-      90%, 100% { opacity: 1; transform: translateY(0); }
+    @keyframes cardFloat {
+      0%, 100% { transform: translate(0, 0); }
+      45% { transform: translate(-2px, -3px); }
+    }
+    @keyframes cardBorder {
+      0%, 100% { stroke: ${t.subBorder}; }
+      45% { stroke: ${t.accentBorder}; }
     }
     @keyframes dotPulse {
       0%, 100% { opacity: 0.3; transform: scale(0.75); }
       50% { opacity: 1; transform: scale(1.2); }
     }
-    .pcard { animation: cardBuild 8.5s ease-in-out infinite both; }
+    .pcard { animation: cardFloat 4.8s ease-in-out infinite both; }
+    .pBorder { animation: cardBorder 4.8s ease-in-out infinite both; }
     .dot {
       transform-box: fill-box;
       transform-origin: center;
@@ -1264,7 +1343,7 @@ function buildProjectsSvg(data, mode) {
     }
   </style>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
-  ${renderHeader(t, "projects", "gh repo list --pinned", "4 pinned")}
+  ${renderHeader(t, "projects", "", "4 featured")}
   <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
   ${cards}
 </svg>`;
@@ -1281,40 +1360,51 @@ function buildSocialBadgeSvg(label, iconPath, mode) {
 </svg>`;
 }
 
+function buildRepoPillSvg(name, mode) {
+  const t = THEMES[mode];
+  const w = Math.round(48 + name.length * 7.2);
+  const h = 28;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Open ${esc(name)} repository">
+  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="6" fill="${t.cardBg}" stroke="${t.border}"/>
+  <rect x="10" y="10" width="8" height="8" rx="1.6" fill="${t.accent}"/>
+  <text x="25" y="18" fill="${t.text}" font-size="11" font-weight="600" font-family="${FONT_MONO}">${esc(name)}</text>
+  <path d="M${w - 17} 17 L${w - 11} 11 M${w - 16} 11 H${w - 11} V16" fill="none" stroke="${t.accentBright}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+}
+
 function buildFooterSvg(mode) {
   const t = THEMES[mode];
   const W = 840;
-  const H = 68;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="git push origin main">
+  const H = 82;
+  // Animated 3D-style crimson contribution-square equalizer wave across the bottom
+  const cols = 38;
+  const waveBars = [];
+  const startX = 24;
+  const pitch = 21;
+  for (let c = 0; c < cols; c++) {
+    const x = startX + c * pitch;
+    const delay = (c * 0.08).toFixed(2);
+    const col = c % 3 === 0 ? t.accentBright : c % 2 === 0 ? t.accent : t.levels[3];
+    waveBars.push(
+      `<rect x="${x}" y="20" width="12" height="10" rx="2" fill="${col}" class="wbar" style="animation-delay:${delay}s"/>`
+    );
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Closing quote and animated wave">
   <style>
-    @keyframes blinkSq {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
+    @keyframes wave3D {
+      0%, 100% { transform: scaleY(0.45) translateY(3px); opacity: 0.45; }
+      50% { transform: scaleY(1.25) translateY(-2px); opacity: 1; }
     }
-    @keyframes outFade {
-      0%, 58% { opacity: 1; }
-      68%, 74% { opacity: 0.45; }
-      88%, 100% { opacity: 1; }
+    .wbar {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: wave3D 2.6s ease-in-out infinite;
     }
-    .cursor { animation: blinkSq 0.9s step-end infinite; }
-    .out { animation: outFade 8s ease-in-out infinite; }
   </style>
-  <defs>
-    <clipPath id="cmdType">
-      <rect x="38" y="12" width="172" height="24">
-        <animate attributeName="width" values="172;172;0;172" keyTimes="0;0.62;0.70;0.88" dur="8s" repeatCount="indefinite"/>
-      </rect>
-    </clipPath>
-  </defs>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
-  <text x="24" y="29" fill="${t.accent}" font-size="13.5" font-weight="700" font-family="${FONT_MONO}">$</text>
-  <g clip-path="url(#cmdType)">
-    <text x="39" y="29" fill="${t.text}" font-size="13.5" font-weight="600" font-family="${FONT_MONO}">git push origin main</text>
-  </g>
-  <rect x="210" y="18" width="8" height="13" rx="1.5" fill="${t.accent}" class="cursor">
-    <animate attributeName="x" values="210;210;42;210" keyTimes="0;0.62;0.70;0.88" dur="8s" repeatCount="indefinite"/>
-  </rect>
-  <text x="24" y="50" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}" class="out">To github.com:${USERNAME}/${USERNAME}.git · main -&gt; main · built with contribution squares</text>
+  ${waveBars.join("")}
+  <text x="${W / 2}" y="53" text-anchor="middle" fill="${t.text}" font-size="12" font-style="italic" font-family="${FONT_SANS}">&quot;Discipline is choosing between what you want now and what you want most.&quot;</text>
+  <text x="${W / 2}" y="70" text-anchor="middle" fill="${t.dim}" font-size="10.5" font-family="${FONT_MONO}">${USERNAME} · built with animated 3D &amp; SVG contribution squares</text>
 </svg>`;
 }
 
@@ -1344,6 +1434,14 @@ async function main() {
     "leetcode-light.svg": buildLeetCodeSvg(data, "light"),
     "projects-dark.svg": buildProjectsSvg(data, "dark"),
     "projects-light.svg": buildProjectsSvg(data, "light"),
+    "proj-eduforge-dark.svg": buildRepoPillSvg("EduForge", "dark"),
+    "proj-eduforge-light.svg": buildRepoPillSvg("EduForge", "light"),
+    "proj-stadium-dark.svg": buildRepoPillSvg("Stadium-Command-", "dark"),
+    "proj-stadium-light.svg": buildRepoPillSvg("Stadium-Command-", "light"),
+    "proj-darpan-dark.svg": buildRepoPillSvg("DARPAN_Sathi", "dark"),
+    "proj-darpan-light.svg": buildRepoPillSvg("DARPAN_Sathi", "light"),
+    "proj-leetcode-dark.svg": buildRepoPillSvg("LeetCode-Solutions", "dark"),
+    "proj-leetcode-light.svg": buildRepoPillSvg("LeetCode-Solutions", "light"),
     "social-linkedin-dark.svg": buildSocialBadgeSvg("LinkedIn", socialIcons.linkedin, "dark"),
     "social-linkedin-light.svg": buildSocialBadgeSvg("LinkedIn", socialIcons.linkedin, "light"),
     "social-leetcode-dark.svg": buildSocialBadgeSvg("LeetCode", socialIcons.leetcode, "dark"),
