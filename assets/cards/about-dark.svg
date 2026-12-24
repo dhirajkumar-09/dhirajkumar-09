@@ -79,7 +79,7 @@
     <g transform="translate(632, 68)"><path fill="#ff6e6e" d="M2.5 3h9v3a4.5 4.5 0 0 1-9 0V3zm2 7.8h5v1.7h-5v-1.7z"/></g>
     <text x="651" y="78.5" fill="#ff6e6e" font-size="9.5" font-weight="700" letter-spacing="0.8" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">DSA &amp; LOGIC</text>
     <rect x="794" y="70" width="6" height="6" rx="1.5" fill="#ff3b3b" class="sqDot" style="animation-delay:0.25s"/>
-    <text x="632" y="101" fill="#f3f4f6" font-size="13.5" font-weight="700" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">153+ LeetCode Solved</text>
+    <text x="632" y="101" fill="#f3f4f6" font-size="13.5" font-weight="700" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">154+ LeetCode Solved</text>
     <text x="632" y="120" fill="#9ca3af" font-size="10.8" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">24d streak · Python &amp; Java</text>
   </g>
   <rect x="416.5" y="149.5" width="194" height="80" rx="9" fill="#07090d"/>
