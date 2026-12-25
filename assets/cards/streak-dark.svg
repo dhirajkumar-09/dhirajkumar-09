@@ -29,10 +29,10 @@
     <text x="672" y="82" fill="#f3f4f6" font-size="22" font-weight="800" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">950</text>
     <text x="672" y="98" fill="#9ca3af" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">total contributions</text>
 
-    <text x="672" y="136" fill="#ff6e6e" font-size="20" font-weight="800" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" class="glow">24 days</text>
-    <text x="672" y="152" fill="#9ca3af" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">current · Nov 30–Dec 23</text>
+    <text x="672" y="136" fill="#ff6e6e" font-size="20" font-weight="800" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" class="glow">25 days</text>
+    <text x="672" y="152" fill="#9ca3af" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">current · Nov 30–Dec 24</text>
 
-    <text x="672" y="188" fill="#f3f4f6" font-size="18" font-weight="700" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">24 days</text>
-    <text x="672" y="204" fill="#9ca3af" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">longest · Nov 30–Dec 23</text>
+    <text x="672" y="188" fill="#f3f4f6" font-size="18" font-weight="700" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">25 days</text>
+    <text x="672" y="204" fill="#9ca3af" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">longest · Nov 30–Dec 24</text>
   </g>
 </svg>

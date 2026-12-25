@@ -396,7 +396,8 @@ async function gatherGitHubData() {
   }
 
   let commits = 832;
-  let prs = 37;
+  let prs = 38;
+  let mergedPRs = 23;
   let issues = 42;
   let totalStars = ownRepos.length ? ownRepos.reduce((s, r) => s + r.stargazers_count, 0) : 19;
   let calendarDays = [];
@@ -411,6 +412,7 @@ async function gatherGitHubData() {
             nodes { stargazerCount }
           }
           pullRequests { totalCount }
+          mergedPRs: pullRequests(states: MERGED) { totalCount }
           issues { totalCount }
           contributionsCollection {
             totalCommitContributions
@@ -442,6 +444,7 @@ async function gatherGitHubData() {
     if (u) {
       commits = u.contributionsCollection.totalCommitContributions + u.contributionsCollection.restrictedContributionsCount;
       prs = u.pullRequests.totalCount;
+      mergedPRs = u.mergedPRs?.totalCount ?? mergedPRs;
       issues = u.issues.totalCount;
       totalStars = u.repositories.nodes.reduce((s, n) => s + n.stargazerCount, 0);
       totalContribs = u.contributionsCollection.contributionCalendar.totalContributions;
@@ -486,11 +489,13 @@ async function gatherGitHubData() {
     calendarDays.sort((a, b) => a.date.localeCompare(b.date));
 
     try {
-      const [prSearch, issueSearch] = await Promise.all([
+      const [prSearch, mergedSearch, issueSearch] = await Promise.all([
         fetchJson(`https://api.github.com/search/issues?q=author:${USERNAME}+type:pr`),
+        fetchJson(`https://api.github.com/search/issues?q=author:${USERNAME}+type:pr+is:merged`),
         fetchJson(`https://api.github.com/search/issues?q=author:${USERNAME}+type:issue`),
       ]);
       if (typeof prSearch.total_count === "number") prs = prSearch.total_count;
+      if (typeof mergedSearch.total_count === "number") mergedPRs = mergedSearch.total_count;
       if (typeof issueSearch.total_count === "number") issues = issueSearch.total_count;
     } catch {
       // Keep fallback
@@ -503,6 +508,7 @@ async function gatherGitHubData() {
       // Keep fallback
     }
   }
+  if (mergedPRs > prs) prs = mergedPRs;
 
   const IGNORE_LANGS = new Set(["Cython", "Fortran", "Meson", "Assembly", "CMake", "Batchfile", "PowerShell", "Go Template", "Smarty", "Jinja"]);
   const langTotals = {};
@@ -570,6 +576,7 @@ async function gatherGitHubData() {
     stats: {
       commits,
       prs,
+      mergedPRs,
       issues,
       stars: totalStars,
       repos: user.public_repos,
@@ -706,10 +713,12 @@ function buildHeroSvg(data, mode) {
     <rect x="${nX0 + 13}" y="205" width="9" height="9" rx="2" fill="${t.accent}" class="live"/>
     <text x="${nX0 + 30}" y="213.5" fill="${t.muted}" font-size="12.5" font-family="${FONT_MONO}">Patna, India · Building software &amp; solving DSA daily</text>
     <rect x="${nX0 + 424}" y="203" width="7" height="12" rx="1.5" fill="${t.accent}" class="cur"/>
-    <rect x="${nX0 + 13}" y="229" width="154" height="22" rx="5" fill="${t.pillBg}" stroke="${t.accentBorder}"/>
-    <text x="${nX0 + 90}" y="243.5" text-anchor="middle" fill="${t.accentBright}" font-size="11" font-weight="700" font-family="${FONT_MONO}">OPEN TO COLLABORATE</text>
-    <rect x="${nX0 + 177}" y="229" width="194" height="22" rx="5" fill="${t.pillBg}" stroke="${t.subBorder}"/>
-    <text x="${nX0 + 274}" y="243.5" text-anchor="middle" fill="${t.muted}" font-size="11" font-family="${FONT_MONO}">${data.leetcode.total}+ LEETCODE · ${data.streaks.current}D STREAK</text>
+    <rect x="${nX0 + 13}" y="229" width="148" height="22" rx="5" fill="${t.pillBg}" stroke="${t.accentBorder}"/>
+    <text x="${nX0 + 87}" y="243.5" text-anchor="middle" fill="${t.accentBright}" font-size="10.5" font-weight="700" font-family="${FONT_MONO}">OPEN TO COLLABORATE</text>
+    <rect x="${nX0 + 169}" y="229" width="128" height="22" rx="5" fill="${t.pillBg}" stroke="${t.accentBorder}"/>
+    <text x="${nX0 + 233}" y="243.5" text-anchor="middle" fill="${t.text}" font-size="10.5" font-weight="700" font-family="${FONT_MONO}">${data.stats.mergedPRs} MERGED PRs</text>
+    <rect x="${nX0 + 305}" y="229" width="174" height="22" rx="5" fill="${t.pillBg}" stroke="${t.subBorder}"/>
+    <text x="${nX0 + 392}" y="243.5" text-anchor="middle" fill="${t.muted}" font-size="10.5" font-family="${FONT_MONO}">${data.leetcode.total}+ LC · ${data.streaks.current}D STREAK</text>
   </g>
 </svg>`;
 }
@@ -840,48 +849,78 @@ function buildAboutSvg(data, mode) {
 function buildStackSvg(mode) {
   const t = THEMES[mode];
   const W = 840;
-  const H = 238;
-  const items = [
-    { name: "Java", path: `<path fill="#f89820" d="M8.85 17.5s-.94.55.67.73c1.94.22 2.94.19 5.08-.22 0 0 .56.35 1.35.66-4.81 2.06-10.89-.12-7.1-1.17zm-.59-2.69s-1.05.78.55.94c2.08.22 3.72.23 6.56-.31 0 0 .39.4 1.01.62-5.82 1.7-12.3.13-8.12-1.25z"/><path fill="#5382a1" d="M13.3 10.62c1.19 1.37-.31 2.6-.31 2.6s3.03-1.56 1.64-3.52c-1.3-1.82-2.29-2.73 3.09-5.86 0 0-8.44 2.11-4.42 6.78z"/><path fill="#f89820" d="M19.34 19.5s.69.57-.76 1.01c-2.76.84-11.51 1.09-13.94.03-.87-.38.76-.91 1.28-1.02.53-.12.84-.1.84-.1-.97-.68-6.25 1.34-2.68 1.92 9.73 1.58 17.73-.71 15.26-1.84z"/><path fill="#5382a1" d="M9.31 12.1s-4.45 1.06-1.58 1.44c1.21.16 3.63.12 5.88-.06 1.84-.15 3.69-.48 3.69-.48s-.65.28-1.12.6c-4.53 1.19-13.28.64-10.77-.58 2.12-1.03 3.9-.92 3.9-.92zm8.02 4.46c4.6-2.39 2.47-4.69.99-4.38-.36.08-.53.14-.53.14s.14-.21.4-.31c2.99-1.05 5.29 3.1-.96 4.74 0 0 .07-.06.1-.19z"/><path fill="#f89820" d="M14.77 2s2.55 2.55-2.42 6.47c-3.98 3.15-.91 4.94 0 6.99-2.33-2.1-4.04-3.95-2.89-5.67 1.68-2.52 6.33-3.75 5.31-7.79z"/>` },
-    { name: "Python", path: `<path fill="#3776ab" d="M11.91 2C7.05 2 7.36 4.1 7.36 4.1v2.18h4.64v.65H5.52S2.4 6.58 2.4 11.49c0 4.9 2.72 4.73 2.72 4.73h1.63v-2.28s-.09-2.72 2.68-2.72h4.61s2.59.04 2.59-2.5V4.52S16.95 2 11.91 2zm-2.56 1.47a.84.84 0 1 1 0 1.68.84.84 0 0 1 0-1.68z"/><path fill="#ffd43b" d="M12.09 22c4.86 0 4.55-2.1 4.55-2.1v-2.18H12v-.65h6.48s3.12.35 3.12-4.56c0-4.9-2.72-4.73-2.72-4.73h-1.63v2.28s.09 2.72-2.68 2.72H9.96s-2.59-.04-2.59 2.5v4.2S7.05 22 12.09 22zm2.56-1.47a.84.84 0 1 1 0-1.68.84.84 0 0 1 0 1.68z"/>` },
-    { name: "C++", path: `<path fill="#00599c" d="M21.4 7.2a1.7 1.7 0 0 0-.8-.9L12.8 1.8a1.7 1.7 0 0 0-1.6 0L3.4 6.3a1.7 1.7 0 0 0-.8 1.4v8.6c0 .5.3 1.1.8 1.4l7.8 4.5c.5.3 1.1.3 1.6 0l7.8-4.5c.5-.3.8-.9.8-1.4V7.7c0-.2 0-.4-.1-.5z"/><path fill="#fff" d="M12 7.2a4.8 4.8 0 1 0 4.1 7.3l-2-1.2a2.5 2.5 0 1 1 0-2.6l2-1.2A4.8 4.8 0 0 0 12 7.2zm4.8 4.1v1.4h1.4v-1.4h-1.4zm2.6 0v1.4h1.4v-1.4h-1.4z"/>` },
-    { name: "JavaScript", path: `<rect x="2.5" y="2.5" width="19" height="19" rx="2.5" fill="#f7df1e"/><path fill="#111" d="M11.6 17.5c0 1.7-1 2.5-2.5 2.5-1.3 0-2.1-.7-2.5-1.5l1.4-.8c.2.5.5.8 1 .8.5 0 .9-.2.9-1v-5.3h1.7v5.3zm6.6-.2c0 1.6-1.3 2.7-3.2 2.7-1.7 0-2.8-.8-3.3-1.8l1.4-.8c.4.6.9 1.1 1.8 1.1.8 0 1.3-.4 1.3-.9 0-.7-.5-.9-1.4-1.3l-.5-.2c-1.4-.6-2.3-1.3-2.3-2.9 0-1.4 1.1-2.5 2.8-2.5 1.2 0 2.1.4 2.7 1.5l-1.4.9c-.3-.5-.7-.8-1.3-.8-.6 0-1 .4-1 .8 0 .6.4.8 1.2 1.2l.5.2c1.7.7 2.7 1.4 2.7 3.1z"/>` },
-    { name: "TypeScript", path: `<rect x="2.5" y="2.5" width="19" height="19" rx="2.5" fill="#3178c6"/><path fill="#fff" d="M13.5 12.1H11V19H9.1v-6.9H6.7v-1.5h6.8v1.5zm6.5 4.9c0 1.5-1.2 2.3-2.9 2.3-1.3 0-2.3-.5-2.8-1.3l1.2-.8c.3.5.9.8 1.6.8.7 0 1.2-.3 1.2-.8s-.4-.7-1.3-1.1l-.5-.2c-1.3-.5-2.1-1.1-2.1-2.5 0-1.3 1-2.3 2.6-2.3 1.1 0 2 .4 2.5 1.2l-1.2.8c-.3-.4-.7-.6-1.2-.6s-.9.3-.9.7.3.6 1.1 1l.5.2c1.5.6 2.2 1.2 2.2 2.6z"/>` },
-    { name: "HTML5", path: `<path fill="#e34f26" d="M3.5 2.5h17l-1.5 16.9L12 21.5l-7-2.1L3.5 2.5z"/><path fill="#fff" d="M12 10.6h4.2l-.4 4.1-3.8 1.1v-2.1l2-.5.2-1.7H12v-1zm0-4.2h4.7l-.2 2H12v-2z"/><path fill="#ebebeb" d="M12 13.7v2.1l-3.4-.9-.2-2.6h2.1l.1 1.3 1.4.4zm0-7.3v2H9.6l.2 2.2H12v2H7.9l-.5-6.2H12z"/>` },
-    { name: "CSS3", path: `<path fill="#264de4" d="M3.5 2.5h17l-1.5 16.9L12 21.5l-7-2.1L3.5 2.5z"/><path fill="#fff" d="M12 6.4h4.7l-.5 6-.3 3.4-3.9 1.1v-2.1l2-.6.2-2.2H12V10h2.5l.2-1.6H12v-2z"/><path fill="#ebebeb" d="M12 14.8v2.1l-3.5-1-.2-2.5h2l.1 1.2 1.6.2zM8 6.4h4v2H8.2L8 6.4zm.3 3.6H12v2H8.5L8.3 10z"/>` },
-    { name: "React", path: `<circle cx="12" cy="12" r="2.1" fill="#61dafb"/><ellipse cx="12" cy="12" rx="9.5" ry="3.7" fill="none" stroke="#61dafb" stroke-width="1.3"/><ellipse cx="12" cy="12" rx="9.5" ry="3.7" transform="rotate(60 12 12)" fill="none" stroke="#61dafb" stroke-width="1.3"/><ellipse cx="12" cy="12" rx="9.5" ry="3.7" transform="rotate(120 12 12)" fill="none" stroke="#61dafb" stroke-width="1.3"/>` },
-    { name: "Vite", path: `<path fill="#646cff" d="M21 5.2L12.5 20.4a.6.6 0 0 1-1 0L3 5.2a.6.6 0 0 1 .7-.9l8.3 1.5a.7.7 0 0 0 .2 0l8.1-1.5a.6.6 0 0 1 .7.9z"/><path fill="#ffd62e" d="M15.8 3.2L9.7 4.4a.4.4 0 0 0-.3.4l-.4 6.3a.4.4 0 0 0 .5.4l1.7-.4a.4.4 0 0 1 .5.5l-.5 2.5a.4.4 0 0 0 .5.5l1.1-.3a.4.4 0 0 1 .5.5l-.8 3.9c-.1.2.2.4.4.2l5.7-11.2a.4.4 0 0 0-.4-.6l-1.9.4a.4.4 0 0 1-.5-.5l1.1-3.8a.4.4 0 0 0-.4-.5z"/>` },
-    { name: "Tailwind", path: `<path fill="#38bdf8" d="M12 6c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35C13.39 10.84 14.53 12 17 12c2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C15.61 7.16 14.47 6 12 6zM7 12c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35C8.39 16.84 9.53 18 12 18c2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C10.61 13.16 9.47 12 7 12z"/>` },
-    { name: "Firebase", path: `<path fill="#ffa000" d="M4.8 17.5L7.4 3.2c.1-.5.8-.6 1-.1l2.7 5.1-6.3 9.3z"/><path fill="#ffca28" d="M19.2 17.5l-2-11.6c-.1-.5-.7-.7-1-.3L4.8 17.5l6.8 3.9c.3.2.7.2 1 0l6.6-3.9z"/><path fill="#f57c00" d="M14.1 10.4L11.1 8.2 4.8 17.5z"/>` },
-    { name: "AI", path: `<path fill="${t.accent}" d="M10 2.2l2.1 6.4 6.4 2.1-6.4 2.1L10 19.2l-2.1-6.4-6.4-2.1 6.4-2.1L10 2.2zm8.8 10.5l1.1 3.4 3.4 1.1-3.4 1.1-1.1 3.4-1.1-3.4-3.4-1.1 3.4-1.1 1.1-3.4z"/>` },
-    { name: "Git", path: `<path fill="#f05032" d="M21.4 11.2L12.8 2.6a1.1 1.1 0 0 0-1.6 0L9.4 4.4l2.2 2.2a1.4 1.4 0 0 1 1.7 1.7l2.1 2.1a1.4 1.4 0 1 1-.8.8L12.6 9.3v5.4a1.4 1.4 0 1 1-1.1 0V9.1a1.4 1.4 0 0 1-.8-1.8L8.6 5.2 2.6 11.2a1.1 1.1 0 0 0 0 1.6l8.6 8.6a1.1 1.1 0 0 0 1.6 0l8.6-8.6a1.1 1.1 0 0 0 0-1.6z"/>` },
-    { name: "GitHub", path: `<path fill="${t.monoInvert}" d="M12 2A10 10 0 0 0 8.84 21.5c.5.08.66-.23.66-.5v-1.7c-2.73.6-3.3-1.3-3.3-1.3-.46-1.14-1.11-1.44-1.11-1.44-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33s1.7.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5A10 10 0 0 0 12 2z"/>` },
-    { name: "VS Code", path: `<path fill="#22a7f2" d="M21.4 4.2l-4-1.9a1.2 1.2 0 0 0-1.4.2L8.4 9.5 5 7a.8.8 0 0 0-1 .1L2.9 8a.8.8 0 0 0 0 1.2l3 2.8-3 2.8a.8.8 0 0 0 0 1.2l1.1.9a.8.8 0 0 0 1 .1l3.4-2.5 7.6 7a1.2 1.2 0 0 0 1.4.2l4-1.9a1.2 1.2 0 0 0 .7-1.1V5.3a1.2 1.2 0 0 0-.7-1.1zm-4.2 12.1L11.4 12l5.8-4.3v8.6z"/>` },
-    { name: "Vercel", path: `<path fill="${t.monoInvert}" d="M12 3.2L21.6 20H2.4L12 3.2z"/>` },
+  const H = 266;
+  const icons = {
+    Java: `<path fill="#f89820" d="M8.85 17.5s-.94.55.67.73c1.94.22 2.94.19 5.08-.22 0 0 .56.35 1.35.66-4.81 2.06-10.89-.12-7.1-1.17zm-.59-2.69s-1.05.78.55.94c2.08.22 3.72.23 6.56-.31 0 0 .39.4 1.01.62-5.82 1.7-12.3.13-8.12-1.25z"/><path fill="#5382a1" d="M13.3 10.62c1.19 1.37-.31 2.6-.31 2.6s3.03-1.56 1.64-3.52c-1.3-1.82-2.29-2.73 3.09-5.86 0 0-8.44 2.11-4.42 6.78z"/><path fill="#f89820" d="M19.34 19.5s.69.57-.76 1.01c-2.76.84-11.51 1.09-13.94.03-.87-.38.76-.91 1.28-1.02.53-.12.84-.1.84-.1-.97-.68-6.25 1.34-2.68 1.92 9.73 1.58 17.73-.71 15.26-1.84z"/><path fill="#5382a1" d="M9.31 12.1s-4.45 1.06-1.58 1.44c1.21.16 3.63.12 5.88-.06 1.84-.15 3.69-.48 3.69-.48s-.65.28-1.12.6c-4.53 1.19-13.28.64-10.77-.58 2.12-1.03 3.9-.92 3.9-.92zm8.02 4.46c4.6-2.39 2.47-4.69.99-4.38-.36.08-.53.14-.53.14s.14-.21.4-.31c2.99-1.05 5.29 3.1-.96 4.74 0 0 .07-.06.1-.19z"/><path fill="#f89820" d="M14.77 2s2.55 2.55-2.42 6.47c-3.98 3.15-.91 4.94 0 6.99-2.33-2.1-4.04-3.95-2.89-5.67 1.68-2.52 6.33-3.75 5.31-7.79z"/>`,
+    Python: `<path fill="#3776ab" d="M11.91 2C7.05 2 7.36 4.1 7.36 4.1v2.18h4.64v.65H5.52S2.4 6.58 2.4 11.49c0 4.9 2.72 4.73 2.72 4.73h1.63v-2.28s-.09-2.72 2.68-2.72h4.61s2.59.04 2.59-2.5V4.52S16.95 2 11.91 2zm-2.56 1.47a.84.84 0 1 1 0 1.68.84.84 0 0 1 0-1.68z"/><path fill="#ffd43b" d="M12.09 22c4.86 0 4.55-2.1 4.55-2.1v-2.18H12v-.65h6.48s3.12.35 3.12-4.56c0-4.9-2.72-4.73-2.72-4.73h-1.63v2.28s.09 2.72-2.68 2.72H9.96s-2.59-.04-2.59 2.5v4.2S7.05 22 12.09 22zm2.56-1.47a.84.84 0 1 1 0-1.68.84.84 0 0 1 0 1.68z"/>`,
+    "C++": `<path fill="#00599c" d="M21.4 7.2a1.7 1.7 0 0 0-.8-.9L12.8 1.8a1.7 1.7 0 0 0-1.6 0L3.4 6.3a1.7 1.7 0 0 0-.8 1.4v8.6c0 .5.3 1.1.8 1.4l7.8 4.5c.5.3 1.1.3 1.6 0l7.8-4.5c.5-.3.8-.9.8-1.4V7.7c0-.2 0-.4-.1-.5z"/><path fill="#fff" d="M12 7.2a4.8 4.8 0 1 0 4.1 7.3l-2-1.2a2.5 2.5 0 1 1 0-2.6l2-1.2A4.8 4.8 0 0 0 12 7.2zm4.8 4.1v1.4h1.4v-1.4h-1.4zm2.6 0v1.4h1.4v-1.4h-1.4z"/>`,
+    JavaScript: `<rect x="2.5" y="2.5" width="19" height="19" rx="2.5" fill="#f7df1e"/><path fill="#111" d="M11.6 17.5c0 1.7-1 2.5-2.5 2.5-1.3 0-2.1-.7-2.5-1.5l1.4-.8c.2.5.5.8 1 .8.5 0 .9-.2.9-1v-5.3h1.7v5.3zm6.6-.2c0 1.6-1.3 2.7-3.2 2.7-1.7 0-2.8-.8-3.3-1.8l1.4-.8c.4.6.9 1.1 1.8 1.1.8 0 1.3-.4 1.3-.9 0-.7-.5-.9-1.4-1.3l-.5-.2c-1.4-.6-2.3-1.3-2.3-2.9 0-1.4 1.1-2.5 2.8-2.5 1.2 0 2.1.4 2.7 1.5l-1.4.9c-.3-.5-.7-.8-1.3-.8-.6 0-1 .4-1 .8 0 .6.4.8 1.2 1.2l.5.2c1.7.7 2.7 1.4 2.7 3.1z"/>`,
+    TypeScript: `<rect x="2.5" y="2.5" width="19" height="19" rx="2.5" fill="#3178c6"/><path fill="#fff" d="M13.5 12.1H11V19H9.1v-6.9H6.7v-1.5h6.8v1.5zm6.5 4.9c0 1.5-1.2 2.3-2.9 2.3-1.3 0-2.3-.5-2.8-1.3l1.2-.8c.3.5.9.8 1.6.8.7 0 1.2-.3 1.2-.8s-.4-.7-1.3-1.1l-.5-.2c-1.3-.5-2.1-1.1-2.1-2.5 0-1.3 1-2.3 2.6-2.3 1.1 0 2 .4 2.5 1.2l-1.2.8c-.3-.4-.7-.6-1.2-.6s-.9.3-.9.7.3.6 1.1 1l.5.2c1.5.6 2.2 1.2 2.2 2.6z"/>`,
+    HTML5: `<path fill="#e34f26" d="M3.5 2.5h17l-1.5 16.9L12 21.5l-7-2.1L3.5 2.5z"/><path fill="#fff" d="M12 10.6h4.2l-.4 4.1-3.8 1.1v-2.1l2-.5.2-1.7H12v-1zm0-4.2h4.7l-.2 2H12v-2z"/><path fill="#ebebeb" d="M12 13.7v2.1l-3.4-.9-.2-2.6h2.1l.1 1.3 1.4.4zm0-7.3v2H9.6l.2 2.2H12v2H7.9l-.5-6.2H12z"/>`,
+    CSS3: `<path fill="#264de4" d="M3.5 2.5h17l-1.5 16.9L12 21.5l-7-2.1L3.5 2.5z"/><path fill="#fff" d="M12 6.4h4.7l-.5 6-.3 3.4-3.9 1.1v-2.1l2-.6.2-2.2H12V10h2.5l.2-1.6H12v-2z"/><path fill="#ebebeb" d="M12 14.8v2.1l-3.5-1-.2-2.5h2l.1 1.2 1.6.2zM8 6.4h4v2H8.2L8 6.4zm.3 3.6H12v2H8.5L8.3 10z"/>`,
+    React: `<circle cx="12" cy="12" r="2.1" fill="#61dafb"/><ellipse cx="12" cy="12" rx="9.5" ry="3.7" fill="none" stroke="#61dafb" stroke-width="1.3"/><ellipse cx="12" cy="12" rx="9.5" ry="3.7" transform="rotate(60 12 12)" fill="none" stroke="#61dafb" stroke-width="1.3"/><ellipse cx="12" cy="12" rx="9.5" ry="3.7" transform="rotate(120 12 12)" fill="none" stroke="#61dafb" stroke-width="1.3"/>`,
+    Vite: `<path fill="#646cff" d="M21 5.2L12.5 20.4a.6.6 0 0 1-1 0L3 5.2a.6.6 0 0 1 .7-.9l8.3 1.5a.7.7 0 0 0 .2 0l8.1-1.5a.6.6 0 0 1 .7.9z"/><path fill="#ffd62e" d="M15.8 3.2L9.7 4.4a.4.4 0 0 0-.3.4l-.4 6.3a.4.4 0 0 0 .5.4l1.7-.4a.4.4 0 0 1 .5.5l-.5 2.5a.4.4 0 0 0 .5.5l1.1-.3a.4.4 0 0 1 .5.5l-.8 3.9c-.1.2.2.4.4.2l5.7-11.2a.4.4 0 0 0-.4-.6l-1.9.4a.4.4 0 0 1-.5-.5l1.1-3.8a.4.4 0 0 0-.4-.5z"/>`,
+    Tailwind: `<path fill="#38bdf8" d="M12 6c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35C13.39 10.84 14.53 12 17 12c2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C15.61 7.16 14.47 6 12 6zM7 12c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35C8.39 16.84 9.53 18 12 18c2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C10.61 13.16 9.47 12 7 12z"/>`,
+    Firebase: `<path fill="#ffa000" d="M4.8 17.5L7.4 3.2c.1-.5.8-.6 1-.1l2.7 5.1-6.3 9.3z"/><path fill="#ffca28" d="M19.2 17.5l-2-11.6c-.1-.5-.7-.7-1-.3L4.8 17.5l6.8 3.9c.3.2.7.2 1 0l6.6-3.9z"/><path fill="#f57c00" d="M14.1 10.4L11.1 8.2 4.8 17.5z"/>`,
+    AI: `<path fill="${t.accent}" d="M10 2.2l2.1 6.4 6.4 2.1-6.4 2.1L10 19.2l-2.1-6.4-6.4-2.1 6.4-2.1L10 2.2zm8.8 10.5l1.1 3.4 3.4 1.1-3.4 1.1-1.1 3.4-1.1-3.4-3.4-1.1 3.4-1.1 1.1-3.4z"/>`,
+    Git: `<path fill="#f05032" d="M21.4 11.2L12.8 2.6a1.1 1.1 0 0 0-1.6 0L9.4 4.4l2.2 2.2a1.4 1.4 0 0 1 1.7 1.7l2.1 2.1a1.4 1.4 0 1 1-.8.8L12.6 9.3v5.4a1.4 1.4 0 1 1-1.1 0V9.1a1.4 1.4 0 0 1-.8-1.8L8.6 5.2 2.6 11.2a1.1 1.1 0 0 0 0 1.6l8.6 8.6a1.1 1.1 0 0 0 1.6 0l8.6-8.6a1.1 1.1 0 0 0 0-1.6z"/>`,
+    GitHub: `<path fill="${t.monoInvert}" d="M12 2A10 10 0 0 0 8.84 21.5c.5.08.66-.23.66-.5v-1.7c-2.73.6-3.3-1.3-3.3-1.3-.46-1.14-1.11-1.44-1.11-1.44-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33s1.7.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5A10 10 0 0 0 12 2z"/>`,
+    "VS Code": `<path fill="#22a7f2" d="M21.4 4.2l-4-1.9a1.2 1.2 0 0 0-1.4.2L8.4 9.5 5 7a.8.8 0 0 0-1 .1L2.9 8a.8.8 0 0 0 0 1.2l3 2.8-3 2.8a.8.8 0 0 0 0 1.2l1.1.9a.8.8 0 0 0 1 .1l3.4-2.5 7.6 7a1.2 1.2 0 0 0 1.4.2l4-1.9a1.2 1.2 0 0 0 .7-1.1V5.3a1.2 1.2 0 0 0-.7-1.1zm-4.2 12.1L11.4 12l5.8-4.3v8.6z"/>`,
+    Vercel: `<path fill="${t.monoInvert}" d="M12 3.2L21.6 20H2.4L12 3.2z"/>`,
+  };
+
+  // 4 Domain-grouped bento pods (2x2) replacing flat grid
+  const pods = [
+    { label: "LANGUAGES", bar: t.accentBright, tools: ["Java", "Python", "C++", "JavaScript", "TypeScript"] },
+    { label: "FRONTEND & UI", bar: t.accent, tools: ["React", "Tailwind", "HTML5", "CSS3"] },
+    { label: "BACKEND & AI", bar: t.levels[3], tools: ["Firebase", "AI", "Vite"] },
+    { label: "DEVOPS & TOOLS", bar: t.monoInvert, tools: ["Git", "GitHub", "VS Code", "Vercel"] },
   ];
 
-  const tiles = items
-    .map((it, idx) => {
-      const col = idx % 8;
-      const row = Math.floor(idx / 8);
-      const x = 38 + col * 98;
-      const y = 62 + row * 82;
-      const delay = ((col + row) * 0.14).toFixed(2);
+  const podsMarkup = pods
+    .map((pod, pIdx) => {
+      const col = pIdx % 2;
+      const row = Math.floor(pIdx / 2);
+      const px = 20 + col * 408;
+      const py = 54 + row * 100;
+      const pw = 392;
+      const ph = 90;
+
+      const count = pod.tools.length;
+      const tileW = 40;
+      const spacing = count === 5 ? 72 : count === 4 ? 88 : 108;
+      const totalSpan = (count - 1) * spacing + tileW;
+      const xStart = px + (pw - totalSpan) / 2;
+
+      const toolsMarkup = pod.tools
+        .map((name, i) => {
+          const tx = xStart + i * spacing;
+          const ty = py + 25;
+          const delay = ((pIdx * 2 + i) * 0.14).toFixed(2);
+          return `
+    <rect x="${(tx + 2).toFixed(1)}" y="${ty + 2.5}" width="${tileW}" height="${tileW}" rx="8" fill="${t.shadowBg}"/>
+    <g class="tile" style="animation-delay:${delay}s">
+      <rect x="${tx.toFixed(1)}" y="${ty}" width="${tileW}" height="${tileW}" rx="8" fill="${t.tileBg}" stroke="${t.subBorder}" class="tbox" style="animation-delay:${delay}s"/>
+      <svg x="${(tx + 9).toFixed(1)}" y="${ty + 9}" width="22" height="22" viewBox="0 0 24 24">${icons[name]}</svg>
+      <text x="${(tx + tileW / 2).toFixed(1)}" y="${ty + 54}" text-anchor="middle" fill="${t.muted}" font-size="10" font-family="${FONT_MONO}">${esc(name)}</text>
+    </g>`;
+        })
+        .join("");
+
       return `
-  <rect x="${x + 16}" y="${y + 3}" width="44" height="44" rx="9" fill="${t.shadowBg}"/>
-  <g class="tile" style="animation-delay:${delay}s">
-    <rect x="${x + 14}" y="${y}" width="44" height="44" rx="9" fill="${t.tileBg}" stroke="${t.subBorder}" class="tbox" style="animation-delay:${delay}s"/>
-    <svg x="${x + 24}" y="${y + 10}" width="24" height="24" viewBox="0 0 24 24">${it.path}</svg>
-    <text x="${x + 36}" y="${y + 60}" text-anchor="middle" fill="${t.muted}" font-size="11" font-family="${FONT_MONO}">${esc(it.name)}</text>
-  </g>`;
+  <rect x="${px + 2}" y="${py + 3}" width="${pw}" height="${ph}" rx="9" fill="${t.shadowBg}"/>
+  <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="9" fill="${t.subCardBg}" stroke="${t.subBorder}"/>
+  <rect x="${px}" y="${py + 12}" width="3.5" height="${ph - 24}" rx="1.8" fill="${pod.bar}"/>
+  <text x="${px + 14}" y="${py + 17}" fill="${t.accentBright}" font-size="9.5" font-weight="700" letter-spacing="0.9" font-family="${FONT_MONO}">${esc(pod.label)}</text>
+  ${toolsMarkup}`;
     })
     .join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tech stack — 16 technologies">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grouped Tech Stack — 16 technologies">
   <style>
     @keyframes tile3D {
       0%, 100% { transform: translate(0, 0) scale(1); }
-      35% { transform: translate(-2px, -4px) scale(1.06); }
+      35% { transform: translate(-1.5px, -3.5px) scale(1.06); }
       70% { transform: translate(0, 0) scale(1); }
     }
     @keyframes borderGlow {
@@ -897,37 +936,43 @@ function buildStackSvg(mode) {
     .tbox { animation: borderGlow 4.5s ease-in-out infinite both; }
   </style>
   <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
-  ${renderHeader(t, "stack", "", "16 technologies")}
+  ${renderHeader(t, "stack", "", "4 domains · 16 tools")}
   <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
-  ${tiles}
+  ${podsMarkup}
 </svg>`;
 }
 
 function buildStatsAndLanguagesSvg(data, mode) {
   const t = THEMES[mode];
   const W = 840;
-  const H = 252;
+  const H = 282;
   const leftW = 412;
   const rightX = 428;
   const rightW = 412;
 
+  const totalPRs = Math.max(1, data.stats.prs);
+  const mergedPRs = Math.min(totalPRs, data.stats.mergedPRs ?? 0);
+  const mergeRate = Math.round((mergedPRs / totalPRs) * 100);
+
   const metrics = [
     { label: "commits", val: data.stats.commits },
     { label: "PRs", val: data.stats.prs },
+    { label: "merged", val: mergedPRs, highlight: true },
     { label: "issues", val: data.stats.issues },
     { label: "stars", val: data.stats.stars },
     { label: "repos", val: data.stats.repos },
   ];
   const maxLog = Math.log10(Math.max(...metrics.map((m) => m.val), 1) + 1);
-  const maxBricks = 10;
-  const barW = 44;
+  const maxBricks = 9;
+  const barW = 38;
+  const colPitch = 60;
   const brickH = 9;
   const brickGap = 3.2;
-  const baseBottomY = 208;
+  const baseBottomY = 190;
 
   const barsSvg = metrics
     .map((m, i) => {
-      const bx = 34 + i * 74;
+      const bx = 37 + i * colPitch;
       const ratio = Math.log10(m.val + 1) / maxLog;
       const bricksCount = Math.max(3, Math.min(maxBricks, Math.round(ratio * maxBricks)));
       let bricks = "";
@@ -935,18 +980,31 @@ function buildStatsAndLanguagesSvg(data, mode) {
         const by = baseBottomY - (b + 1) * brickH - b * brickGap;
         const cIdx = Math.min(t.barColors.length - 1, Math.floor((b / Math.max(1, bricksCount - 1)) * (t.barColors.length - 1)));
         const delay = (i * 0.14 + b * 0.075).toFixed(2);
-        // 3D depth bevel + animated brick lift
+        const topFill = m.highlight && b === bricksCount - 1 ? t.accentBright : m.highlight ? t.accent : t.barColors[cIdx];
         bricks +=
-          `<rect x="${bx + 2}" y="${by + 2}" width="${barW}" height="${brickH}" rx="2" fill="${t.accentDepth}"/>` +
-          `<rect x="${bx}" y="${by}" width="${barW}" height="${brickH}" rx="2" fill="${t.barColors[cIdx]}" class="brick3d" style="animation-delay:${delay}s"/>`;
+          `<rect x="${bx + 1.8}" y="${by + 1.8}" width="${barW}" height="${brickH}" rx="2" fill="${t.accentDepth}"/>` +
+          `<rect x="${bx}" y="${by}" width="${barW}" height="${brickH}" rx="2" fill="${topFill}" class="brick3d" style="animation-delay:${delay}s"/>`;
       }
       const topLabelY = baseBottomY - bricksCount * (brickH + brickGap) - 7;
       return `
       ${bricks}
-      <text x="${bx + barW / 2}" y="${topLabelY}" text-anchor="middle" fill="${t.text}" font-size="13" font-weight="700" font-family="${FONT_MONO}">${m.val.toLocaleString("en-US")}</text>
-      <text x="${bx + barW / 2}" y="228" text-anchor="middle" fill="${t.muted}" font-size="11" font-family="${FONT_MONO}">${m.label}</text>`;
+      <text x="${bx + barW / 2}" y="${topLabelY}" text-anchor="middle" fill="${m.highlight ? t.accentBright : t.text}" font-size="12.5" font-weight="700" font-family="${FONT_MONO}">${m.val.toLocaleString("en-US")}</text>
+      <text x="${bx + barW / 2}" y="209" text-anchor="middle" fill="${m.highlight ? t.accentBright : t.muted}" font-size="10.5" font-weight="${m.highlight ? "700" : "400"}" font-family="${FONT_MONO}">${m.label}</text>`;
     })
     .join("");
+
+  // Stacked PR merge breakdown bar inside Stats card
+  const trackW = 348;
+  const filledW = Math.max(16, Math.round((mergedPRs / totalPRs) * trackW));
+  const prStackBar = `
+  <rect x="20" y="224" width="372" height="42" rx="8" fill="${t.subCardBg}" stroke="${t.subBorder}"/>
+  <text x="32" y="240" fill="${t.muted}" font-size="9.5" font-weight="700" letter-spacing="0.8" font-family="${FONT_MONO}">PR MERGE RATIO</text>
+  <text x="380" y="240" text-anchor="end" fill="${t.accentBright}" font-size="10.5" font-weight="700" font-family="${FONT_MONO}">${mergedPRs} / ${totalPRs} merged · ${mergeRate}%</text>
+  <rect x="32" y="249" width="${trackW}" height="8" rx="4" fill="${t.emptySq}"/>
+  <rect x="32" y="249" width="${filledW}" height="8" rx="4" fill="${t.accent}">
+    <animate attributeName="opacity" values="0.78;1;0.78" dur="3.2s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="${Math.min(32 + trackW - 4, 32 + filledW - 3)}" y="248" width="4" height="10" rx="1.5" fill="${t.monoInvert}"/>`;
 
   const totalCells = 70;
   const langs = data.languages.slice(0, 6);
@@ -968,7 +1026,7 @@ function buildStatsAndLanguagesSvg(data, mode) {
   while (waffleCells.length < totalCells) waffleCells.push(t.emptySq);
 
   const wX0 = rightX + 22;
-  const wY0 = 70;
+  const wY0 = 72;
   const wSize = 15;
   const wPitch = 18;
   const waffleSvg = waffleCells
@@ -987,7 +1045,7 @@ function buildStatsAndLanguagesSvg(data, mode) {
 
   const legendSvg = langs
     .map((l, i) => {
-      const ly = 78 + i * 24;
+      const ly = 80 + i * 24;
       const lx = rightX + 216;
       const col = t.waffleColors[i % t.waffleColors.length];
       return `
@@ -997,7 +1055,34 @@ function buildStatsAndLanguagesSvg(data, mode) {
     })
     .join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="GitHub Stats and Top Languages">
+  // Proportional stacked language bar matching left panel height
+  const langBarX0 = rightX + 32;
+  const langBarTotalW = 348;
+  const langSumPct = langs.reduce((s, l) => s + l.pct, 0) || 100;
+  let langBarX = langBarX0;
+  let cumPct = 0;
+  const langSegs = langs
+    .map((l, idx) => {
+      cumPct += l.pct;
+      const targetRight =
+        idx === langs.length - 1
+          ? langBarX0 + langBarTotalW
+          : Math.min(langBarX0 + langBarTotalW - (langs.length - 1 - idx) * 4, Math.max(langBarX + 4, Math.round(langBarX0 + (cumPct / langSumPct) * langBarTotalW)));
+      const segW = Math.max(3, targetRight - langBarX);
+      const col = t.waffleColors[idx % t.waffleColors.length];
+      const seg = `<rect x="${langBarX}" y="249" width="${idx === langs.length - 1 ? segW : Math.max(2, segW - 1.5)}" height="8" rx="${idx === 0 || idx === langs.length - 1 ? 3 : 0}" fill="${col}"/>`;
+      langBarX += segW;
+      return seg;
+    })
+    .join("");
+  const topLang = langs[0] || { name: "JavaScript", pct: 57.7 };
+  const langStackBar = `
+  <rect x="${rightX + 20}" y="224" width="372" height="42" rx="8" fill="${t.subCardBg}" stroke="${t.subBorder}"/>
+  <text x="${rightX + 32}" y="240" fill="${t.muted}" font-size="9.5" font-weight="700" letter-spacing="0.8" font-family="${FONT_MONO}">STACK DISTRIBUTION</text>
+  <text x="${rightX + rightW - 32}" y="240" text-anchor="end" fill="${t.text}" font-size="10.5" font-weight="700" font-family="${FONT_MONO}">${esc(topLang.name)} ${topLang.pct.toFixed(1)}%</text>
+  ${langSegs}`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="GitHub Stats including Merged PRs and Top Languages">
   <style>
     @keyframes brickWave {
       0%, 52% { transform: translate(0, 0) scale(1); opacity: 1; }
@@ -1025,8 +1110,10 @@ function buildStatsAndLanguagesSvg(data, mode) {
   <rect x="0.5" y="0.5" width="${leftW - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
   <rect x="20" y="18" width="9" height="9" rx="2" fill="${t.accent}"/>
   <text x="36" y="26.5" fill="${t.text}" font-size="13" font-weight="700" font-family="${FONT_MONO}">stats</text>
+  <text x="${leftW - 20}" y="26.5" text-anchor="end" fill="${t.accentBright}" font-size="11" font-weight="700" font-family="${FONT_MONO}">${mergedPRs} merged PRs</text>
   <line x1="20" y1="40" x2="${leftW - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
   ${barsSvg}
+  ${prStackBar}
 
   <rect x="${rightX + 0.5}" y="0.5" width="${rightW - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
   <rect x="${rightX + 20}" y="18" width="9" height="9" rx="2" fill="${t.accent}"/>
@@ -1034,6 +1121,7 @@ function buildStatsAndLanguagesSvg(data, mode) {
   <line x1="${rightX + 20}" y1="40" x2="${rightX + rightW - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
   ${waffleSvg}
   ${legendSvg}
+  ${langStackBar}
 </svg>`;
 }
 
@@ -1257,7 +1345,7 @@ function buildLeetCodeSvg(data, mode) {
     const delay = (i * 0.14).toFixed(2);
     const cls = isLit ? "ringChase" : "ringDim";
     ringSquares.push(
-      `<rect x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="8" height="8" rx="1.8" transform="rotate(${deg} ${(sx + 4).toFixed(1)} ${(sy + 4).toFixed(1)})" fill="${fill}" class="${cls}" style="animation-delay:${delay}s"/>`
+      `<g transform="rotate(${deg} ${(sx + 4).toFixed(1)} ${(sy + 4).toFixed(1)})"><rect x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="8" height="8" rx="1.8" fill="${fill}" class="${cls}" style="animation-delay:${delay}s"/></g>`
     );
   }
 
@@ -1353,72 +1441,63 @@ function buildLeetCodeSvg(data, mode) {
 </svg>`;
 }
 
-function buildProjectsSvg(data, mode) {
+function buildProjectsHeaderSvg(mode) {
   const t = THEMES[mode];
   const W = 840;
-  const H = 304;
-
-  const cards = data.projects
-    .map((p, idx) => {
-      const col = idx % 2;
-      const row = Math.floor(idx / 2);
-      const x = 22 + col * 404;
-      const y = 56 + row * 116;
-      const cw = 392;
-      const ch = 104;
-      const delay = (idx * 0.35).toFixed(2);
-      const lines = wrapLines(p.desc, 48, 2);
-
-      const sqAccent = `
-      <rect x="${x + cw - 34}" y="${y + 14}" width="6" height="6" rx="1.2" fill="${t.levels[2]}" class="dot" style="animation-delay:${(idx * 0.2).toFixed(2)}s"/>
-      <rect x="${x + cw - 25}" y="${y + 14}" width="6" height="6" rx="1.2" fill="${t.levels[3]}" class="dot" style="animation-delay:${(idx * 0.2 + 0.25).toFixed(2)}s"/>
-      <rect x="${x + cw - 16}" y="${y + 14}" width="6" height="6" rx="1.2" fill="${t.accent}" class="dot" style="animation-delay:${(idx * 0.2 + 0.5).toFixed(2)}s"/>`;
-
-      return `
-  <rect x="${x + 2.5}" y="${y + 3.5}" width="${cw}" height="${ch}" rx="9" fill="${t.shadowBg}"/>
-  <g class="pcard" style="animation-delay:${delay}s">
-    <rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="9" fill="${t.subCardBg}" stroke="${t.subBorder}" class="pBorder" style="animation-delay:${delay}s"/>
-    <rect x="${x + 14}" y="${y + 15}" width="10" height="10" rx="2" fill="${t.accent}"/>
-    <text x="${x + 30}" y="${y + 24}" fill="${t.text}" font-size="13.5" font-weight="700" font-family="${FONT_MONO}">${esc(p.name)}</text>
-    <rect x="${x + 30 + p.name.length * 8.4 + 10}" y="${y + 12}" width="46" height="16" rx="4" fill="${t.pillBg}" stroke="${t.subBorder}"/>
-    <text x="${x + 30 + p.name.length * 8.4 + 33}" y="${y + 23.5}" text-anchor="middle" fill="${t.muted}" font-size="9.5" font-family="${FONT_MONO}">Public</text>
-    ${sqAccent}
-    <text x="${x + 14}" y="${y + 47}" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">${esc(lines[0] || "")}</text>
-    <text x="${x + 14}" y="${y + 63}" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">${esc(lines[1] || "")}</text>
-    <circle cx="${x + 19}" cy="${y + 84}" r="4" fill="${t.accent}"/>
-    <text x="${x + 29}" y="${y + 88}" fill="${t.text}" font-size="11" font-weight="600" font-family="${FONT_MONO}">${esc(p.lang)}</text>
-    <text x="${x + 116}" y="${y + 88}" fill="${t.dim}" font-size="11" font-family="${FONT_MONO}">${esc(p.tags.join(" · "))}</text>
-    <text x="${x + cw - 14}" y="${y + 88}" text-anchor="end" fill="${t.muted}" font-size="11" font-family="${FONT_MONO}">★ ${p.stars}</text>
-  </g>`;
-    })
-    .join("");
-
+  const H = 44;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Featured Projects">
+  <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="10" fill="${t.cardBg}" stroke="${t.border}"/>
+  <rect x="18" y="17.5" width="9" height="9" rx="2" fill="${t.accent}"/>
+  <text x="34" y="26" fill="${t.text}" font-size="13" font-weight="700" font-family="${FONT_MONO}">featured projects</text>
+  <text x="${W - 18}" y="26" text-anchor="end" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">4 open-source builds</text>
+</svg>`;
+}
+
+function buildProjectCardSvg(p, idx, mode) {
+  const t = THEMES[mode];
+  const W = 414;
+  const H = 122;
+  const delay = (idx * 0.35).toFixed(2);
+  const lines = wrapLines(p.desc, 48, 2);
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(p.name)} — ${esc(p.desc)}">
   <style>
-    @keyframes cardFloat {
-      0%, 100% { transform: translate(0, 0); }
-      45% { transform: translate(-2px, -3px); }
-    }
-    @keyframes cardBorder {
-      0%, 100% { stroke: ${t.subBorder}; }
-      45% { stroke: ${t.accentBorder}; }
-    }
     @keyframes dotPulse {
       0%, 100% { opacity: 0.3; transform: scale(0.75); }
       50% { opacity: 1; transform: scale(1.2); }
     }
-    .pcard { animation: cardFloat 4.8s ease-in-out infinite both; }
-    .pBorder { animation: cardBorder 4.8s ease-in-out infinite both; }
+    @keyframes cardEdge {
+      0%, 100% { stroke: ${t.border}; }
+      50% { stroke: ${t.accentBorder}; }
+    }
     .dot {
       transform-box: fill-box;
       transform-origin: center;
-      animation: dotPulse 1.5s ease-in-out infinite;
+      animation: dotPulse 1.6s ease-in-out infinite;
     }
+    .cbox { animation: cardEdge 4.8s ease-in-out infinite; }
   </style>
-  <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
-  ${renderHeader(t, "projects", "", "4 featured")}
-  <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
-  ${cards}
+  <rect x="2.5" y="3.5" width="${W - 4}" height="${H - 5}" rx="11" fill="${t.shadowBg}"/>
+  <rect x="0.5" y="0.5" width="${W - 4}" height="${H - 5}" rx="11" fill="${t.cardBg}" stroke="${t.border}" class="cbox" style="animation-delay:${delay}s"/>
+  <rect x="0.5" y="16" width="3.5" height="${H - 36}" rx="1.8" fill="${t.accent}"/>
+  <rect x="16" y="16" width="10" height="10" rx="2" fill="${t.accent}"/>
+  <text x="32" y="25" fill="${t.text}" font-size="14" font-weight="700" font-family="${FONT_MONO}">${esc(p.name)}</text>
+  <rect x="${32 + p.name.length * 8.6 + 10}" y="13" width="46" height="16" rx="4" fill="${t.pillBg}" stroke="${t.subBorder}"/>
+  <text x="${32 + p.name.length * 8.6 + 33}" y="24.5" text-anchor="middle" fill="${t.muted}" font-size="9.5" font-family="${FONT_MONO}">Public</text>
+
+  <rect x="${W - 56}" y="16" width="5.5" height="5.5" rx="1.2" fill="${t.levels[2]}" class="dot" style="animation-delay:${(idx * 0.2).toFixed(2)}s"/>
+  <rect x="${W - 48}" y="16" width="5.5" height="5.5" rx="1.2" fill="${t.accent}" class="dot" style="animation-delay:${(idx * 0.2 + 0.3).toFixed(2)}s"/>
+  <rect x="${W - 34}" y="11" width="20" height="20" rx="5" fill="${t.pillBg}" stroke="${t.subBorder}"/>
+  <path d="M${W - 28} 25 L${W - 20} 17 M${W - 26} 17 H${W - 20} V23" fill="none" stroke="${t.accentBright}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="16" y="51" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">${esc(lines[0] || "")}</text>
+  <text x="16" y="68" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">${esc(lines[1] || "")}</text>
+
+  <line x1="16" y1="84" x2="${W - 18}" y2="84" stroke="${t.subBorder}" stroke-width="1"/>
+  <circle cx="21" cy="100" r="4" fill="${t.accent}"/>
+  <text x="31" y="104" fill="${t.text}" font-size="11" font-weight="600" font-family="${FONT_MONO}">${esc(p.lang)}</text>
+  <text x="118" y="104" fill="${t.dim}" font-size="11" font-family="${FONT_MONO}">${esc(p.tags.join(" · "))}</text>
+  <text x="${W - 18}" y="104" text-anchor="end" fill="${t.muted}" font-size="11" font-family="${FONT_MONO}">★ ${p.stars}</text>
 </svg>`;
 }
 
@@ -1430,18 +1509,6 @@ function buildSocialBadgeSvg(label, iconPath, mode) {
   <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="6" fill="${t.cardBg}" stroke="${t.border}"/>
   <svg x="10" y="6.5" width="15" height="15" viewBox="0 0 24 24">${iconPath(t)}</svg>
   <text x="32" y="18" fill="${t.text}" font-size="11.5" font-weight="600" font-family="${FONT_MONO}">${esc(label)}</text>
-</svg>`;
-}
-
-function buildRepoPillSvg(name, mode) {
-  const t = THEMES[mode];
-  const w = Math.round(48 + name.length * 7.2);
-  const h = 28;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Open ${esc(name)} repository">
-  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="6" fill="${t.cardBg}" stroke="${t.border}"/>
-  <rect x="10" y="10" width="8" height="8" rx="1.6" fill="${t.accent}"/>
-  <text x="25" y="18" fill="${t.text}" font-size="11" font-weight="600" font-family="${FONT_MONO}">${esc(name)}</text>
-  <path d="M${w - 17} 17 L${w - 11} 11 M${w - 16} 11 H${w - 11} V16" fill="none" stroke="${t.accentBright}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 }
 
@@ -1491,6 +1558,8 @@ async function main() {
     gmail: (t) => `<path fill="${t.accent}" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.2-8 5-8-5V6l8 5 8-5v2.2z"/>`,
   };
 
+  const slugMap = ["eduforge", "stadium", "darpan", "leetcode"];
+
   const outputs = {
     "hero-dark.svg": buildHeroSvg(data, "dark"),
     "hero-light.svg": buildHeroSvg(data, "light"),
@@ -1504,16 +1573,8 @@ async function main() {
     "streak-light.svg": buildStreakSvg(data, "light"),
     "leetcode-dark.svg": buildLeetCodeSvg(data, "dark"),
     "leetcode-light.svg": buildLeetCodeSvg(data, "light"),
-    "projects-dark.svg": buildProjectsSvg(data, "dark"),
-    "projects-light.svg": buildProjectsSvg(data, "light"),
-    "proj-eduforge-dark.svg": buildRepoPillSvg("EduForge", "dark"),
-    "proj-eduforge-light.svg": buildRepoPillSvg("EduForge", "light"),
-    "proj-stadium-dark.svg": buildRepoPillSvg("Stadium-Command-", "dark"),
-    "proj-stadium-light.svg": buildRepoPillSvg("Stadium-Command-", "light"),
-    "proj-darpan-dark.svg": buildRepoPillSvg("DARPAN_Sathi", "dark"),
-    "proj-darpan-light.svg": buildRepoPillSvg("DARPAN_Sathi", "light"),
-    "proj-leetcode-dark.svg": buildRepoPillSvg("LeetCode-Solutions", "dark"),
-    "proj-leetcode-light.svg": buildRepoPillSvg("LeetCode-Solutions", "light"),
+    "projects-header-dark.svg": buildProjectsHeaderSvg("dark"),
+    "projects-header-light.svg": buildProjectsHeaderSvg("light"),
     "social-linkedin-dark.svg": buildSocialBadgeSvg("LinkedIn", socialIcons.linkedin, "dark"),
     "social-linkedin-light.svg": buildSocialBadgeSvg("LinkedIn", socialIcons.linkedin, "light"),
     "social-leetcode-dark.svg": buildSocialBadgeSvg("LeetCode", socialIcons.leetcode, "dark"),
@@ -1525,6 +1586,19 @@ async function main() {
     "footer-dark.svg": buildFooterSvg("dark"),
     "footer-light.svg": buildFooterSvg("light"),
   };
+
+  data.projects.forEach((p, idx) => {
+    const slug = slugMap[idx] || `repo-${idx}`;
+    outputs[`proj-card-${slug}-dark.svg`] = buildProjectCardSvg(p, idx, "dark");
+    outputs[`proj-card-${slug}-light.svg`] = buildProjectCardSvg(p, idx, "light");
+  });
+
+  // Remove stale SVGs no longer referenced by the redesigned README
+  for (const existing of fs.readdirSync(OUT_DIR)) {
+    if (existing.endsWith(".svg") && !(existing in outputs)) {
+      fs.unlinkSync(path.join(OUT_DIR, existing));
+    }
+  }
 
   for (const [name, svg] of Object.entries(outputs)) {
     fs.writeFileSync(path.join(OUT_DIR, name), svg, "utf8");
