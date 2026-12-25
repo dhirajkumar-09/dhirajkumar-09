@@ -424,9 +424,11 @@
     <rect x="293" y="205" width="9" height="9" rx="2" fill="#dc2626" class="live"/>
     <text x="310" y="213.5" fill="#4b5563" font-size="12.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Patna, India · Building software &amp; solving DSA daily</text>
     <rect x="704" y="203" width="7" height="12" rx="1.5" fill="#dc2626" class="cur"/>
-    <rect x="293" y="229" width="154" height="22" rx="5" fill="#f3f4f6" stroke="#fca5a5"/>
-    <text x="370" y="243.5" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OPEN TO COLLABORATE</text>
-    <rect x="457" y="229" width="194" height="22" rx="5" fill="#f3f4f6" stroke="#e5e7eb"/>
-    <text x="554" y="243.5" text-anchor="middle" fill="#4b5563" font-size="11" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">154+ LEETCODE · 24D STREAK</text>
+    <rect x="293" y="229" width="148" height="22" rx="5" fill="#f3f4f6" stroke="#fca5a5"/>
+    <text x="367" y="243.5" text-anchor="middle" fill="#ef4444" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">OPEN TO COLLABORATE</text>
+    <rect x="449" y="229" width="128" height="22" rx="5" fill="#f3f4f6" stroke="#fca5a5"/>
+    <text x="513" y="243.5" text-anchor="middle" fill="#111827" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">23 MERGED PRs</text>
+    <rect x="585" y="229" width="174" height="22" rx="5" fill="#f3f4f6" stroke="#e5e7eb"/>
+    <text x="672" y="243.5" text-anchor="middle" fill="#4b5563" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">154+ LC · 26D STREAK</text>
   </g>
 </svg>
