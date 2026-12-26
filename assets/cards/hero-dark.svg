@@ -429,6 +429,6 @@
     <rect x="449" y="229" width="128" height="22" rx="5" fill="#1a202b" stroke="#7a1d22"/>
     <text x="513" y="243.5" text-anchor="middle" fill="#f3f4f6" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">23 MERGED PRs</text>
     <rect x="585" y="229" width="174" height="22" rx="5" fill="#1a202b" stroke="#262c38"/>
-    <text x="672" y="243.5" text-anchor="middle" fill="#9ca3af" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">154+ LC · 26D STREAK</text>
+    <text x="672" y="243.5" text-anchor="middle" fill="#9ca3af" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">155+ LC · 27D STREAK</text>
   </g>
 </svg>
