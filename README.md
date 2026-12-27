@@ -26,7 +26,7 @@
   </picture>
 </a>
 &nbsp;
-<a href="https://dhiraj-portfolio-steel.vercel.app/">
+<a href="https://my-portfolio-dev09.vercel.app/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/social-portfolio-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dhirajkumar-09/dhirajkumar-09/main/assets/cards/social-portfolio-light.svg" />
@@ -43,9 +43,9 @@
 </a>
 &nbsp;
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://komarev.com/ghpvc/?username=dhirajkumar-09&color=ff3b3b&style=for-the-badge&label=PROFILE+VIEWS" />
-  <source media="(prefers-color-scheme: light)" srcset="https://komarev.com/ghpvc/?username=dhirajkumar-09&color=dc2626&style=for-the-badge&label=PROFILE+VIEWS" />
-  <img src="https://komarev.com/ghpvc/?username=dhirajkumar-09&color=ff3b3b&style=for-the-badge&label=PROFILE+VIEWS" alt="Profile Views" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://komarev.com/ghpvc/?username=dhirajkumar-09&color=7c3aed&style=for-the-badge&label=PROFILE+VIEWS" />
+  <source media="(prefers-color-scheme: light)" srcset="https://komarev.com/ghpvc/?username=dhirajkumar-09&color=0891b2&style=for-the-badge&label=PROFILE+VIEWS" />
+  <img src="https://komarev.com/ghpvc/?username=dhirajkumar-09&color=7c3aed&style=for-the-badge&label=PROFILE+VIEWS" alt="Profile Views" />
 </picture>
 
 <br/><br/>

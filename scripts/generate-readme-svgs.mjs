@@ -8,48 +8,58 @@ const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 
 const THEMES = {
   dark: {
-    cardBg: "#0d1117",
-    subCardBg: "#12171f",
-    tileBg: "#151a24",
-    shadowBg: "#07090d",
-    border: "#252a34",
-    subBorder: "#262c38",
-    accentBorder: "#7a1d22",
-    text: "#f3f4f6",
-    muted: "#9ca3af",
-    dim: "#6b7280",
-    emptySq: "#161b22",
-    levels: ["#161b22", "#4b1114", "#8a1a1f", "#cc272e", "#ff3b3b"],
-    barColors: ["#591316", "#78171b", "#961b20", "#b52026", "#d2262c", "#e82d34", "#ff3b3b", "#ff5c5c"],
-    waffleColors: ["#ff3b3b", "#cc252c", "#ff7a7a", "#f0f3f6", "#8a1a1f", "#64748b"],
-    snakeColors: ["#ffffff", "#ff6e6e", "#ff3b3b", "#cc272e", "#8a1a1f", "#4b1114"],
-    accent: "#ff3b3b",
-    accentBright: "#ff6e6e",
-    accentDepth: "#5c1215",
-    pillBg: "#1a202b",
-    monoInvert: "#f3f4f6",
+    cardBg: "#060916",
+    nebulaTop: "#190f38",
+    nebulaBot: "#081c2e",
+    subCardBg: "#0b1124",
+    tileBg: "#111830",
+    shadowBg: "#02040a",
+    border: "#1d2845",
+    subBorder: "#243154",
+    accentBorder: "#6d28d9",
+    cyanBorder: "#0891b2",
+    text: "#f1f5f9",
+    muted: "#94a3b8",
+    dim: "#64748b",
+    emptySq: "#11192e",
+    levels: ["#11192e", "#311b6b", "#5b21b6", "#0284c7", "#22d3ee"],
+    barColors: ["#4c1d95", "#5b21b6", "#6d28d9", "#7c3aed", "#6366f1", "#0284c7", "#06b6d4", "#22d3ee"],
+    waffleColors: ["#22d3ee", "#8b5cf6", "#38bdf8", "#a855f7", "#e2e8f0", "#64748b"],
+    snakeColors: ["#ffffff", "#22d3ee", "#38bdf8", "#8b5cf6", "#6d28d9", "#3b0764"],
+    accent: "#8b5cf6",
+    accentBright: "#22d3ee",
+    violetSoft: "#a855f7",
+    emerald: "#10b981",
+    accentDepth: "#2e1065",
+    pillBg: "#0f172d",
+    monoInvert: "#f8fafc",
   },
   light: {
     cardBg: "#ffffff",
-    subCardBg: "#f9fafb",
-    tileBg: "#f3f4f6",
-    shadowBg: "#e5e7eb",
-    border: "#e2e5ea",
-    subBorder: "#e5e7eb",
-    accentBorder: "#fca5a5",
-    text: "#111827",
-    muted: "#4b5563",
-    dim: "#6b7280",
-    emptySq: "#eef1f4",
-    levels: ["#eef1f4", "#fecaca", "#f87171", "#dc2626", "#991b1b"],
-    barColors: ["#fecaca", "#fca5a5", "#f87171", "#ef4444", "#dc2626", "#b91c1c", "#991b1b", "#7f1d1d"],
-    waffleColors: ["#dc2626", "#f87171", "#991b1b", "#374151", "#fca5a5", "#9ca3af"],
-    snakeColors: ["#111827", "#dc2626", "#ef4444", "#f87171", "#fca5a5", "#fecaca"],
-    accent: "#dc2626",
-    accentBright: "#ef4444",
-    accentDepth: "#fecaca",
-    pillBg: "#f3f4f6",
-    monoInvert: "#111827",
+    nebulaTop: "#f3e8ff",
+    nebulaBot: "#ecfeff",
+    subCardBg: "#f8fafc",
+    tileBg: "#f1f5f9",
+    shadowBg: "#e2e8f0",
+    border: "#dbe3ef",
+    subBorder: "#e2e8f0",
+    accentBorder: "#a78bfa",
+    cyanBorder: "#22d3ee",
+    text: "#0f172a",
+    muted: "#475569",
+    dim: "#64748b",
+    emptySq: "#eef2f7",
+    levels: ["#eef2f7", "#ddd6fe", "#a78bfa", "#38bdf8", "#0284c7"],
+    barColors: ["#ede9fe", "#ddd6fe", "#c4b5fd", "#a78bfa", "#7c3aed", "#38bdf8", "#0ea5e9", "#0284c7"],
+    waffleColors: ["#0284c7", "#7c3aed", "#0ea5e9", "#9333ea", "#0f172a", "#64748b"],
+    snakeColors: ["#0f172a", "#0891b2", "#38bdf8", "#7c3aed", "#a78bfa", "#ddd6fe"],
+    accent: "#7c3aed",
+    accentBright: "#0891b2",
+    violetSoft: "#9333ea",
+    emerald: "#059669",
+    accentDepth: "#ddd6fe",
+    pillBg: "#f1f5f9",
+    monoInvert: "#0f172a",
   },
 };
 
@@ -86,6 +96,60 @@ function wrapLines(text, maxChars, maxLines = 2) {
   return lines;
 }
 
+// ---------- Shared Cosmic SVG Chrome Helpers ----------
+function cosmicDefs(t, extraDefs = "") {
+  return `
+  <defs>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="${t.accent}"/>
+      <stop offset="100%" stop-color="${t.accentBright}"/>
+    </linearGradient>
+    <linearGradient id="vertGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="${t.accentBright}"/>
+      <stop offset="100%" stop-color="${t.accent}"/>
+    </linearGradient>
+    <linearGradient id="cardSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="${t.nebulaTop}" stop-opacity="0.72"/>
+      <stop offset="48%" stop-color="${t.cardBg}" stop-opacity="1"/>
+      <stop offset="100%" stop-color="${t.nebulaBot}" stop-opacity="0.65"/>
+    </linearGradient>
+    <radialGradient id="orbGlow" cx="42%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="${t.accentBright}" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="${t.accent}" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="${t.accentDepth}" stop-opacity="0.1"/>
+    </radialGradient>
+    ${extraDefs}
+  </defs>`;
+}
+
+function renderTwinkleStars(t, W, H, xOff = 0, count = 10) {
+  const stars = [];
+  for (let i = 0; i < count; i++) {
+    // Spread deterministically near edges/corners to avoid blocking crisp card copy
+    const px = xOff + 16 + ((i * 197 + 41) % Math.max(40, W - 32));
+    const py = 14 + ((i * 89 + 23) % Math.max(20, H - 28));
+    const r = i % 3 === 0 ? 1.5 : 1.05;
+    const col = i % 2 === 0 ? t.accentBright : t.violetSoft;
+    const dur = (2.6 + (i % 4) * 0.7).toFixed(1);
+    const dly = (i * 0.35).toFixed(2);
+    stars.push(
+      `<circle cx="${px}" cy="${py}" r="${r}" fill="${col}" opacity="0.2"><animate attributeName="opacity" values="0.12;0.75;0.12" dur="${dur}s" begin="${dly}s" repeatCount="indefinite"/></circle>`
+    );
+  }
+  return stars.join("");
+}
+
+function renderCosmicFrame(t, W, H, { rx = 12, xOff = 0, stars = 10 } = {}) {
+  const beamW = Math.min(240, Math.round(W * 0.34));
+  return `
+  <rect x="${xOff + 0.5}" y="0.5" width="${W - 1}" height="${H - 1}" rx="${rx}" fill="url(#cardSheen)" stroke="${t.border}"/>
+  <rect x="${xOff + 20}" y="0" width="${beamW}" height="2" rx="1" fill="url(#accentGrad)" opacity="0.88">
+    <animate attributeName="x" values="${xOff + 20};${xOff + W - beamW - 20};${xOff + 20}" dur="9s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.45;0.95;0.45" dur="4.5s" repeatCount="indefinite"/>
+  </rect>
+  ${renderTwinkleStars(t, W, H, xOff, stars)}`;
+}
+
 // ---------- 3D Math Helpers for True Perspective SVG Projections ----------
 function project3D([x, y, z], ax, ay, az, cx, cy, scale) {
   const y1 = y * Math.cos(ax) - z * Math.sin(ax);
@@ -98,13 +162,13 @@ function project3D([x, y, z], ax, ay, az, cx, cy, scale) {
   return [cx + x3 * scale * dist, cy + y3 * scale * dist, z2, dist];
 }
 
-function build3DGlobeMarkup(t, boxX, boxY, boxSize) {
+function build3DOrbitalPortalMarkup(t, boxX, boxY, boxSize) {
   const cx = boxX + boxSize / 2;
   const cy = boxY + boxSize / 2;
   const N = 36;
   const dur = "8.5s";
 
-  // Subtle 12x12 breathing square matrix + 4 corner accents
+  // Subtle cosmic star matrix + corner beacons
   const bgGrid = [];
   const gN = 12;
   const gPitch = 17;
@@ -121,24 +185,22 @@ function build3DGlobeMarkup(t, boxX, boxY, boxSize) {
   }
 
   const corners = [
-    [boxX + 10, boxY + 10],
-    [boxX + boxSize - 18, boxY + 10],
-    [boxX + 10, boxY + boxSize - 18],
-    [boxX + boxSize - 18, boxY + boxSize - 18],
+    [boxX + 10, boxY + 10, t.accentBright],
+    [boxX + boxSize - 18, boxY + 10, t.accent],
+    [boxX + 10, boxY + boxSize - 18, t.accent],
+    [boxX + boxSize - 18, boxY + boxSize - 18, t.accentBright],
   ]
-    .map(([x, y], i) => `<rect x="${x}" y="${y}" width="8" height="8" rx="2" fill="${t.accent}" class="live" style="animation-delay:${(i * 0.3).toFixed(1)}s"/>`)
+    .map(([x, y, col], i) => `<rect x="${x}" y="${y}" width="8" height="8" rx="2" fill="${col}" class="live" style="animation-delay:${(i * 0.35).toFixed(2)}s"/>`)
     .join("");
 
-  // 4 orthogonal great-circle wireframes on the geodesic sphere
   const circles = [
-    { color: t.accentBright, width: 1.5, opacity: "0.78" },
-    { color: t.levels[2], width: 1.15, opacity: "0.48" },
-    { color: t.levels[2], width: 1.15, opacity: "0.48" },
-    { color: t.levels[2], width: 1.15, opacity: "0.48" },
+    { color: t.accentBright, width: 1.5, opacity: "0.82" },
+    { color: t.accent, width: 1.25, opacity: "0.62" },
+    { color: t.violetSoft, width: 1.1, opacity: "0.45" },
+    { color: t.accentBright, width: 1.05, opacity: "0.38" },
   ];
   const circlePts = circles.map(() => []);
 
-  // 26 Fibonacci lattice points across the sphere surface
   const M = 26;
   const spherePts = [];
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
@@ -146,11 +208,10 @@ function build3DGlobeMarkup(t, boxX, boxY, boxSize) {
     const y = 1 - (i / (M - 1)) * 2;
     const rad = Math.sqrt(Math.max(0, 1 - y * y));
     const th = goldenAngle * i;
-    spherePts.push([Math.cos(th) * rad * 1.18, y * 1.18, Math.sin(th) * rad * 1.18]);
+    spherePts.push([Math.cos(th) * rad * 1.16, y * 1.16, Math.sin(th) * rad * 1.16]);
   }
   const dotsAnim = spherePts.map(() => ({ x: [], y: [], s: [], op: [] }));
 
-  // Outer angled satellite ring + 2 counter-orbiting cubes
   const satRingPts = [];
   const sat1 = { x: [], y: [], s: [] };
   const sat2 = { x: [], y: [], s: [] };
@@ -165,23 +226,23 @@ function build3DGlobeMarkup(t, boxX, boxY, boxSize) {
         const th = (k / segs) * Math.PI * 2;
         const base =
           ci === 0
-            ? [1.18 * Math.cos(th), 0, 1.18 * Math.sin(th)]
+            ? [1.16 * Math.cos(th), 0, 1.16 * Math.sin(th)]
             : ci === 1
-              ? [1.18 * Math.cos(th), 1.18 * Math.sin(th), 0]
+              ? [1.16 * Math.cos(th), 1.16 * Math.sin(th), 0]
               : [
-                  1.18 * Math.cos(th) * Math.cos((ci - 1) * (Math.PI / 3)),
-                  1.18 * Math.sin(th),
-                  1.18 * Math.cos(th) * Math.sin((ci - 1) * (Math.PI / 3)),
+                  1.16 * Math.cos(th) * Math.cos((ci - 1) * (Math.PI / 3)),
+                  1.16 * Math.sin(th),
+                  1.16 * Math.cos(th) * Math.sin((ci - 1) * (Math.PI / 3)),
                 ];
-        const [bx, by] = project3D(base, 0.42, a, 0.16, cx, cy, 52);
+        const [bx, by] = project3D(base, 0.42, a, 0.16, cx, cy, 50);
         pts.push(`${bx.toFixed(1)},${by.toFixed(1)}`);
       }
       circlePts[ci].push(pts.join(" "));
     });
 
     spherePts.forEach((pt, pi) => {
-      const [sx, sy, sz, sd] = project3D(pt, 0.34, a, 0.18, cx, cy, 50);
-      const size = Math.max(2.8, 5.2 * sd * (0.55 + 0.45 * ((sz + 1.2) / 2.4)));
+      const [sx, sy, sz, sd] = project3D(pt, 0.34, a, 0.18, cx, cy, 48);
+      const size = Math.max(2.6, 5.0 * sd * (0.55 + 0.45 * ((sz + 1.2) / 2.4)));
       dotsAnim[pi].x.push((sx - size / 2).toFixed(1));
       dotsAnim[pi].y.push((sy - size / 2).toFixed(1));
       dotsAnim[pi].s.push(size.toFixed(1));
@@ -191,13 +252,13 @@ function build3DGlobeMarkup(t, boxX, boxY, boxSize) {
     const oPts = [];
     for (let k = 0; k < 28; k++) {
       const th = (k / 28) * Math.PI * 2;
-      const [ox, oy] = project3D([1.62 * Math.cos(th), 0, 1.62 * Math.sin(th)], 0.55, a * 0.5, -0.42, cx, cy, 50);
+      const [ox, oy] = project3D([1.62 * Math.cos(th), 0, 1.62 * Math.sin(th)], 0.55, a * 0.5, -0.42, cx, cy, 48);
       oPts.push(`${ox.toFixed(1)},${oy.toFixed(1)}`);
     }
     satRingPts.push(oPts.join(" "));
 
-    const [s1x, s1y, , s1d] = project3D([1.62 * Math.cos(-a * 2), 0, 1.62 * Math.sin(-a * 2)], 0.55, a * 0.5, -0.42, cx, cy, 50);
-    const [s2x, s2y, , s2d] = project3D([1.62 * Math.cos(-a * 2 + Math.PI), 0, 1.62 * Math.sin(-a * 2 + Math.PI)], 0.55, a * 0.5, -0.42, cx, cy, 50);
+    const [s1x, s1y, , s1d] = project3D([1.62 * Math.cos(-a * 2), 0, 1.62 * Math.sin(-a * 2)], 0.55, a * 0.5, -0.42, cx, cy, 48);
+    const [s2x, s2y, , s2d] = project3D([1.62 * Math.cos(-a * 2 + Math.PI), 0, 1.62 * Math.sin(-a * 2 + Math.PI)], 0.55, a * 0.5, -0.42, cx, cy, 48);
     sat1.x.push((s1x - 3 * s1d).toFixed(1));
     sat1.y.push((s1y - 3 * s1d).toFixed(1));
     sat1.s.push((5.6 * s1d).toFixed(1));
@@ -206,7 +267,26 @@ function build3DGlobeMarkup(t, boxX, boxY, boxSize) {
     sat2.s.push((5.6 * s2d).toFixed(1));
   }
 
-  const coreGlow = `<circle cx="${cx}" cy="${cy}" r="19" fill="${t.accent}" fill-opacity="0.16"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="${t.text}" font-size="14" font-weight="800" font-family="${FONT_MONO}">&lt;/&gt;</text>`;
+  // Radiant planet core + pulsing aura matching portfolio universe aesthetic
+  const coreGlow = `
+  <circle cx="${cx}" cy="${cy}" r="30" fill="${t.accent}" fill-opacity="0.14">
+    <animate attributeName="r" values="28;34;28" dur="4s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="${cx}" cy="${cy}" r="18" fill="url(#orbGlow)"/>
+  <text x="${cx}" y="${cy + 4.5}" text-anchor="middle" fill="${t.monoInvert}" font-size="13" font-weight="800" font-family="${FONT_MONO}">&lt;/&gt;</text>`;
+
+  // Floating portfolio-inspired code tokens inside the orbital portal
+  const floatTokens = `
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0,0;0,-4;0,0" dur="3.8s" repeatCount="indefinite"/>
+    <rect x="${boxX + 18}" y="${boxY + 34}" width="28" height="16" rx="4" fill="${t.pillBg}" stroke="${t.cyanBorder}" stroke-opacity="0.8"/>
+    <text x="${boxX + 32}" y="${boxY + 45}" text-anchor="middle" fill="${t.accentBright}" font-size="9" font-weight="700" font-family="${FONT_MONO}">{ }</text>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0,0;0,4;0,0" dur="4.2s" repeatCount="indefinite"/>
+    <rect x="${boxX + boxSize - 46}" y="${boxY + boxSize - 48}" width="28" height="16" rx="4" fill="${t.pillBg}" stroke="${t.accentBorder}" stroke-opacity="0.8"/>
+    <text x="${boxX + boxSize - 32}" y="${boxY + boxSize - 37}" text-anchor="middle" fill="${t.violetSoft}" font-size="9" font-weight="700" font-family="${FONT_MONO}">=&gt;</text>
+  </g>`;
 
   const circlesMarkup = circles
     .map(
@@ -219,7 +299,7 @@ function build3DGlobeMarkup(t, boxX, boxY, boxSize) {
   const dotsMarkup = dotsAnim
     .map(
       (d, pi) =>
-        `<rect x="${d.x[0]}" y="${d.y[0]}" width="${d.s[0]}" height="${d.s[0]}" rx="1.4" fill="${pi % 3 === 0 ? t.monoInvert : t.accentBright}" fill-opacity="${d.op[0]}">` +
+        `<rect x="${d.x[0]}" y="${d.y[0]}" width="${d.s[0]}" height="${d.s[0]}" rx="1.4" fill="${pi % 3 === 0 ? t.monoInvert : pi % 2 === 0 ? t.accentBright : t.violetSoft}" fill-opacity="${d.op[0]}">` +
         `<animate attributeName="x" values="${d.x.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
         `<animate attributeName="y" values="${d.y.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
         `<animate attributeName="width" values="${d.s.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
@@ -230,16 +310,16 @@ function build3DGlobeMarkup(t, boxX, boxY, boxSize) {
     .join("");
 
   const satRingMarkup =
-    `<polygon points="${satRingPts[0]}" fill="none" stroke="${t.monoInvert}" stroke-width="1.2" stroke-opacity="0.58" stroke-dasharray="4 4">` +
+    `<polygon points="${satRingPts[0]}" fill="none" stroke="url(#accentGrad)" stroke-width="1.35" stroke-opacity="0.72" stroke-dasharray="4 4">` +
     `<animate attributeName="points" values="${satRingPts.join(";")}" dur="${dur}" repeatCount="indefinite"/></polygon>`;
 
   const satsMarkup = [
     { d: sat1, col: t.accentBright },
-    { d: sat2, col: t.monoInvert },
+    { d: sat2, col: t.emerald },
   ]
     .map(
       ({ d, col }) =>
-        `<rect x="${d.x[0]}" y="${d.y[0]}" width="${d.s[0]}" height="${d.s[0]}" rx="1.5" fill="${col}">` +
+        `<rect x="${d.x[0]}" y="${d.y[0]}" width="${d.s[0]}" height="${d.s[0]}" rx="2" fill="${col}">` +
         `<animate attributeName="x" values="${d.x.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
         `<animate attributeName="y" values="${d.y.join(";")}" dur="${dur}" repeatCount="indefinite"/>` +
         `</rect>`
@@ -253,7 +333,8 @@ function build3DGlobeMarkup(t, boxX, boxY, boxSize) {
   ${circlesMarkup}
   ${dotsMarkup}
   ${satRingMarkup}
-  ${satsMarkup}`;
+  ${satsMarkup}
+  ${floatTokens}`;
 }
 
 // ---------- 5x7 Pixel Font ----------
@@ -396,8 +477,8 @@ async function gatherGitHubData() {
   }
 
   let commits = 832;
-  let prs = 38;
-  let mergedPRs = 23;
+  let prs = 50;
+  let mergedPRs = 28;
   let issues = 42;
   let totalStars = ownRepos.length ? ownRepos.reduce((s, r) => s + r.stargazers_count, 0) : 19;
   let calendarDays = [];
@@ -605,7 +686,7 @@ async function gatherGitHubData() {
 
 function renderHeader(t, title, subtitle = "", rightBadge = "") {
   return `
-  <rect x="20" y="18" width="9" height="9" rx="2" fill="${t.accent}"/>
+  <rect x="20" y="18" width="9" height="9" rx="2.2" fill="url(#accentGrad)"/>
   <text x="36" y="26.5" fill="${t.text}" font-size="13" font-weight="700" font-family="${FONT_MONO}">${esc(title)}</text>
   ${subtitle ? `<text x="${36 + title.length * 8.2 + 12}" y="26.5" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">${esc(subtitle)}</text>` : ""}
   ${rightBadge ? `<text x="818" y="26.5" text-anchor="end" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">${esc(rightBadge)}</text>` : ""}`;
@@ -619,7 +700,7 @@ function buildHeroSvg(data, mode) {
   const boxY = 20;
   const boxSize = 228;
 
-  // 3D Extruded pixel banner "DHIRAJ"
+  // 3D Extruded pixel banner "DHIRAJ" with Cosmic Violet -> Neon Cyan shimmer
   const letters = ["D", "H", "I", "R", "A", "J"];
   const nX0 = 280;
   const nY0 = 36;
@@ -647,8 +728,8 @@ function buildHeroSvg(data, mode) {
       const y = nY0 + r * nPitch;
       if (litMap.has(`${c},${r}`)) {
         const delay = (c * 0.038 + r * 0.032).toFixed(2);
-        const shade = (c + r) % 4 === 0 ? t.accentBright : t.accent;
-        // 3D extruded base depth block + animated lifted top face
+        const ratio = c / bgCols;
+        const shade = ratio > 0.62 ? t.accentBright : ratio > 0.32 ? ((c + r) % 2 === 0 ? t.accentBright : t.accent) : t.accent;
         nameSquares.push(
           `<rect x="${x + 2.2}" y="${y + 2.5}" width="${nCell}" height="${nCell}" rx="2" fill="${t.accentDepth}"/>` +
           `<rect x="${x}" y="${y}" width="${nCell}" height="${nCell}" rx="2" fill="${shade}" class="n3d" style="animation-delay:${delay}s"/>`
@@ -662,7 +743,14 @@ function buildHeroSvg(data, mode) {
     }
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dhiraj Kumar — 3D contribution square hero">
+  const extraDefs = `
+    <clipPath id="subReveal">
+      <rect x="${nX0 + 13}" y="168" width="520" height="26">
+        <animate attributeName="width" values="520;520;0;520" keyTimes="0;0.64;0.72;0.88" dur="7.5s" repeatCount="indefinite"/>
+      </rect>
+    </clipPath>`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dhiraj Kumar — Cosmic 3D Orbital Hero">
   <style>
     @keyframes lift3D {
       0%, 54% { transform: translate(0, 0) scale(1); opacity: 1; }
@@ -671,8 +759,8 @@ function buildHeroSvg(data, mode) {
       92%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
     }
     @keyframes shimmerBg {
-      0%, 100% { opacity: 0.48; }
-      50% { opacity: 0.9; }
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.92; }
     }
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -695,30 +783,26 @@ function buildHeroSvg(data, mode) {
     }
     .cur { animation: cursorBlink 1s step-end infinite; }
   </style>
-  <defs>
-    <clipPath id="subReveal">
-      <rect x="${nX0 + 13}" y="168" width="520" height="26">
-        <animate attributeName="width" values="520;520;0;520" keyTimes="0;0.64;0.72;0.88" dur="7.5s" repeatCount="indefinite"/>
-      </rect>
-    </clipPath>
-  </defs>
-  <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
+  ${cosmicDefs(t, extraDefs)}
+  ${renderCosmicFrame(t, W, H, { stars: 16 })}
   <rect x="${boxX}" y="${boxY}" width="${boxSize}" height="${boxSize}" rx="10" fill="${t.subCardBg}" stroke="${t.subBorder}"/>
-  ${build3DGlobeMarkup(t, boxX, boxY, boxSize)}
+  ${build3DOrbitalPortalMarkup(t, boxX, boxY, boxSize)}
   ${nameSquares.join("\n  ")}
+  <rect x="${nX0 + 13}" y="160" width="500" height="1.5" rx="0.75" fill="url(#accentGrad)" opacity="0.65"/>
   <g>
     <g clip-path="url(#subReveal)">
       <text x="${nX0 + 13}" y="185" fill="${t.text}" font-size="14.5" font-weight="700" font-family="${FONT_MONO}">Dhiraj Kumar · CSE (IoT) · Full-Stack &amp; AI Developer</text>
     </g>
-    <rect x="${nX0 + 13}" y="205" width="9" height="9" rx="2" fill="${t.accent}" class="live"/>
+    <rect x="${nX0 + 13}" y="205" width="9" height="9" rx="4.5" fill="${t.emerald}" class="live"/>
     <text x="${nX0 + 30}" y="213.5" fill="${t.muted}" font-size="12.5" font-family="${FONT_MONO}">Patna, India · Building software &amp; solving DSA daily</text>
-    <rect x="${nX0 + 424}" y="203" width="7" height="12" rx="1.5" fill="${t.accent}" class="cur"/>
-    <rect x="${nX0 + 13}" y="229" width="148" height="22" rx="5" fill="${t.pillBg}" stroke="${t.accentBorder}"/>
-    <text x="${nX0 + 87}" y="243.5" text-anchor="middle" fill="${t.accentBright}" font-size="10.5" font-weight="700" font-family="${FONT_MONO}">OPEN TO COLLABORATE</text>
-    <rect x="${nX0 + 169}" y="229" width="128" height="22" rx="5" fill="${t.pillBg}" stroke="${t.accentBorder}"/>
-    <text x="${nX0 + 233}" y="243.5" text-anchor="middle" fill="${t.text}" font-size="10.5" font-weight="700" font-family="${FONT_MONO}">${data.stats.mergedPRs} MERGED PRs</text>
-    <rect x="${nX0 + 305}" y="229" width="174" height="22" rx="5" fill="${t.pillBg}" stroke="${t.subBorder}"/>
-    <text x="${nX0 + 392}" y="243.5" text-anchor="middle" fill="${t.muted}" font-size="10.5" font-family="${FONT_MONO}">${data.leetcode.total}+ LC · ${data.streaks.current}D STREAK</text>
+    <rect x="${nX0 + 424}" y="203" width="7" height="12" rx="1.5" fill="${t.accentBright}" class="cur"/>
+    <rect x="${nX0 + 13}" y="229" width="152" height="22" rx="6" fill="${t.pillBg}" stroke="${t.cyanBorder}"/>
+    <circle cx="${nX0 + 25}" cy="240" r="3" fill="${t.emerald}" class="live"/>
+    <text x="${nX0 + 95}" y="243.5" text-anchor="middle" fill="${t.accentBright}" font-size="10.2" font-weight="700" font-family="${FONT_MONO}">OPEN TO COLLABORATE</text>
+    <rect x="${nX0 + 173}" y="229" width="128" height="22" rx="6" fill="${t.pillBg}" stroke="url(#accentGrad)"/>
+    <text x="${nX0 + 237}" y="243.5" text-anchor="middle" fill="${t.text}" font-size="10.2" font-weight="700" font-family="${FONT_MONO}">${data.stats.mergedPRs} MERGED PRs</text>
+    <rect x="${nX0 + 309}" y="229" width="174" height="22" rx="6" fill="${t.pillBg}" stroke="${t.subBorder}"/>
+    <text x="${nX0 + 396}" y="243.5" text-anchor="middle" fill="${t.muted}" font-size="10.2" font-family="${FONT_MONO}">${data.leetcode.total}+ LC · ${data.streaks.current}D STREAK</text>
   </g>
 </svg>`;
 }
@@ -728,7 +812,6 @@ function buildAboutSvg(data, mode) {
   const W = 840;
   const H = 250;
 
-  // Enhanced 2x2 accented Bento Highlights on the right
   const bento = [
     {
       tag: "NOW BUILDING",
@@ -736,27 +819,31 @@ function buildAboutSvg(data, mode) {
       sub: "AI roadmaps & real-time dashboards",
       icon: `<path fill="${t.accentBright}" d="M7 1.5l1.6 3.9 3.9 1.6-3.9 1.6L7 12.5 5.4 8.6 1.5 7l3.9-1.6L7 1.5z"/>`,
       bar: t.accentBright,
+      dot: t.emerald,
     },
     {
       tag: "DSA & LOGIC",
       title: `${data.leetcode.total}+ LeetCode Solved`,
       sub: `${data.streaks.current}d streak · Python & Java`,
-      icon: `<path fill="${t.accentBright}" d="M2.5 3h9v3a4.5 4.5 0 0 1-9 0V3zm2 7.8h5v1.7h-5v-1.7z"/>`,
+      icon: `<path fill="${t.accent}" d="M2.5 3h9v3a4.5 4.5 0 0 1-9 0V3zm2 7.8h5v1.7h-5v-1.7z"/>`,
       bar: t.accent,
+      dot: t.accentBright,
     },
     {
       tag: "ARCHITECTURE",
       title: "React · TS · Python",
       sub: "Tailwind, Firebase & Gemini AI APIs",
-      icon: `<path fill="${t.accentBright}" d="M7 1.5L13 4.8 7 8 1 4.8 7 1.5zm0 8l5.2-2.8 0.8 0.5L7 10.6 1 7.2l0.8-0.5L7 9.5zm0 2.6l5.2-2.8 0.8 0.5L7 13.2 1 9.8l0.8-0.5L7 12.1z"/>`,
-      bar: t.levels[3],
+      icon: `<path fill="${t.violetSoft}" d="M7 1.5L13 4.8 7 8 1 4.8 7 1.5zm0 8l5.2-2.8 0.8 0.5L7 10.6 1 7.2l0.8-0.5L7 9.5zm0 2.6l5.2-2.8 0.8 0.5L7 13.2 1 9.8l0.8-0.5L7 12.1z"/>`,
+      bar: t.violetSoft,
+      dot: t.accent,
     },
     {
       tag: "NEXT HORIZON",
       title: "Product Engineering",
       sub: "Open to SWE & AI builder roles",
       icon: `<circle cx="7" cy="7" r="5" fill="none" stroke="${t.accentBright}" stroke-width="1.5"/><circle cx="7" cy="7" r="2" fill="${t.accentBright}"/>`,
-      bar: t.monoInvert,
+      bar: "url(#vertGrad)",
+      dot: t.accentBright,
     },
   ];
 
@@ -775,8 +862,8 @@ function buildAboutSvg(data, mode) {
     <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="9" fill="${t.subCardBg}" stroke="${t.subBorder}" class="bBorder" style="animation-delay:${delay}s"/>
     <rect x="${x}" y="${y + 12}" width="3.5" height="${bh - 24}" rx="1.8" fill="${b.bar}"/>
     <g transform="translate(${x + 14}, ${y + 12})">${b.icon}</g>
-    <text x="${x + 33}" y="${y + 22.5}" fill="${t.accentBright}" font-size="9.5" font-weight="700" letter-spacing="0.8" font-family="${FONT_MONO}">${esc(b.tag)}</text>
-    <rect x="${x + bw - 18}" y="${y + 14}" width="6" height="6" rx="1.5" fill="${t.accent}" class="sqDot" style="animation-delay:${delay}s"/>
+    <text x="${x + 33}" y="${y + 22.5}" fill="${idx % 2 === 0 ? t.accentBright : t.violetSoft}" font-size="9.5" font-weight="700" letter-spacing="0.8" font-family="${FONT_MONO}">${esc(b.tag)}</text>
+    <circle cx="${x + bw - 15}" cy="${y + 17}" r="3" fill="${b.dot}" class="sqDot" style="animation-delay:${delay}s"/>
     <text x="${x + 14}" y="${y + 45}" fill="${t.text}" font-size="13.5" font-weight="700" font-family="${FONT_SANS}">${esc(b.title)}</text>
     <text x="${x + 14}" y="${y + 64}" fill="${t.muted}" font-size="10.8" font-family="${FONT_SANS}">${esc(b.sub)}</text>
   </g>`;
@@ -784,9 +871,9 @@ function buildAboutSvg(data, mode) {
     .join("");
 
   const pillars = [
-    { k: "FOCUS", v: "Clean UX + AI" },
-    { k: "PRACTICE", v: "Daily DSA" },
-    { k: "MINDSET", v: "Consistency" },
+    { k: "FOCUS", v: "Clean UX + AI", dot: t.accentBright },
+    { k: "PRACTICE", v: "Daily DSA", dot: t.accent },
+    { k: "MINDSET", v: "Consistency", dot: t.emerald },
   ];
   const pillarsSvg = pillars
     .map((p, idx) => {
@@ -797,8 +884,8 @@ function buildAboutSvg(data, mode) {
   <rect x="${px + 1.5}" y="${py + 2}" width="116" height="50" rx="8" fill="${t.shadowBg}"/>
   <g class="pillar" style="animation-delay:${delay}s">
     <rect x="${px}" y="${py}" width="116" height="50" rx="8" fill="${t.pillBg}" stroke="${t.subBorder}"/>
-    <rect x="${px + 10}" y="${py + 11}" width="5.5" height="5.5" rx="1.2" fill="${t.accent}" class="sqDot" style="animation-delay:${delay}s"/>
-    <text x="${px + 20}" y="${py + 17}" fill="${t.muted}" font-size="8.8" font-weight="700" letter-spacing="0.8" font-family="${FONT_MONO}">${p.k}</text>
+    <circle cx="${px + 13}" cy="${py + 14}" r="3" fill="${p.dot}" class="sqDot" style="animation-delay:${delay}s"/>
+    <text x="${px + 21}" y="${py + 17}" fill="${t.muted}" font-size="8.8" font-weight="700" letter-spacing="0.8" font-family="${FONT_MONO}">${p.k}</text>
     <text x="${px + 10}" y="${py + 37}" fill="${t.text}" font-size="11.5" font-weight="700" font-family="${FONT_SANS}">${p.v}</text>
   </g>`;
     })
@@ -816,7 +903,7 @@ function buildAboutSvg(data, mode) {
     }
     @keyframes borderPulse {
       0%, 100% { stroke: ${t.subBorder}; }
-      50% { stroke: ${t.accentBorder}; }
+      50% { stroke: ${t.cyanBorder}; }
     }
     @keyframes sqBlink {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -831,13 +918,14 @@ function buildAboutSvg(data, mode) {
       animation: sqBlink 2s ease-in-out infinite;
     }
   </style>
-  <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
+  ${cosmicDefs(t)}
+  ${renderCosmicFrame(t, W, H, { stars: 10 })}
   ${renderHeader(t, "about", "", "CSE (IoT) · Patna, India")}
   <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
 
   <text x="24" y="68" fill="${t.accentBright}" font-size="11" font-weight="700" letter-spacing="0.9" font-family="${FONT_MONO}">ENGINEERING &amp; PRODUCT CRAFT</text>
   <text x="24" y="95" fill="${t.text}" font-size="17" font-weight="700" font-family="${FONT_SANS}">Turning bold ideas into fast,</text>
-  <text x="24" y="117" fill="${t.text}" font-size="17" font-weight="700" font-family="${FONT_SANS}">AI-native web products.</text>
+  <text x="24" y="117" fill="url(#accentGrad)" font-size="17" font-weight="700" font-family="${FONT_SANS}">AI-native web products.</text>
   <text x="24" y="143" fill="${t.muted}" font-size="11.8" font-family="${FONT_SANS}">Second-year engineering student crafting scalable full-stack apps</text>
   <text x="24" y="160" fill="${t.muted}" font-size="11.8" font-family="${FONT_SANS}">and sharpening algorithmic problem-solving every single day.</text>
 
@@ -862,19 +950,18 @@ function buildStackSvg(mode) {
     Vite: `<path fill="#646cff" d="M21 5.2L12.5 20.4a.6.6 0 0 1-1 0L3 5.2a.6.6 0 0 1 .7-.9l8.3 1.5a.7.7 0 0 0 .2 0l8.1-1.5a.6.6 0 0 1 .7.9z"/><path fill="#ffd62e" d="M15.8 3.2L9.7 4.4a.4.4 0 0 0-.3.4l-.4 6.3a.4.4 0 0 0 .5.4l1.7-.4a.4.4 0 0 1 .5.5l-.5 2.5a.4.4 0 0 0 .5.5l1.1-.3a.4.4 0 0 1 .5.5l-.8 3.9c-.1.2.2.4.4.2l5.7-11.2a.4.4 0 0 0-.4-.6l-1.9.4a.4.4 0 0 1-.5-.5l1.1-3.8a.4.4 0 0 0-.4-.5z"/>`,
     Tailwind: `<path fill="#38bdf8" d="M12 6c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35C13.39 10.84 14.53 12 17 12c2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C15.61 7.16 14.47 6 12 6zM7 12c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35C8.39 16.84 9.53 18 12 18c2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C10.61 13.16 9.47 12 7 12z"/>`,
     Firebase: `<path fill="#ffa000" d="M4.8 17.5L7.4 3.2c.1-.5.8-.6 1-.1l2.7 5.1-6.3 9.3z"/><path fill="#ffca28" d="M19.2 17.5l-2-11.6c-.1-.5-.7-.7-1-.3L4.8 17.5l6.8 3.9c.3.2.7.2 1 0l6.6-3.9z"/><path fill="#f57c00" d="M14.1 10.4L11.1 8.2 4.8 17.5z"/>`,
-    AI: `<path fill="${t.accent}" d="M10 2.2l2.1 6.4 6.4 2.1-6.4 2.1L10 19.2l-2.1-6.4-6.4-2.1 6.4-2.1L10 2.2zm8.8 10.5l1.1 3.4 3.4 1.1-3.4 1.1-1.1 3.4-1.1-3.4-3.4-1.1 3.4-1.1 1.1-3.4z"/>`,
+    AI: `<path fill="${t.accentBright}" d="M10 2.2l2.1 6.4 6.4 2.1-6.4 2.1L10 19.2l-2.1-6.4-6.4-2.1 6.4-2.1L10 2.2zm8.8 10.5l1.1 3.4 3.4 1.1-3.4 1.1-1.1 3.4-1.1-3.4-3.4-1.1 3.4-1.1 1.1-3.4z"/>`,
     Git: `<path fill="#f05032" d="M21.4 11.2L12.8 2.6a1.1 1.1 0 0 0-1.6 0L9.4 4.4l2.2 2.2a1.4 1.4 0 0 1 1.7 1.7l2.1 2.1a1.4 1.4 0 1 1-.8.8L12.6 9.3v5.4a1.4 1.4 0 1 1-1.1 0V9.1a1.4 1.4 0 0 1-.8-1.8L8.6 5.2 2.6 11.2a1.1 1.1 0 0 0 0 1.6l8.6 8.6a1.1 1.1 0 0 0 1.6 0l8.6-8.6a1.1 1.1 0 0 0 0-1.6z"/>`,
     GitHub: `<path fill="${t.monoInvert}" d="M12 2A10 10 0 0 0 8.84 21.5c.5.08.66-.23.66-.5v-1.7c-2.73.6-3.3-1.3-3.3-1.3-.46-1.14-1.11-1.44-1.11-1.44-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33s1.7.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5A10 10 0 0 0 12 2z"/>`,
     "VS Code": `<path fill="#22a7f2" d="M21.4 4.2l-4-1.9a1.2 1.2 0 0 0-1.4.2L8.4 9.5 5 7a.8.8 0 0 0-1 .1L2.9 8a.8.8 0 0 0 0 1.2l3 2.8-3 2.8a.8.8 0 0 0 0 1.2l1.1.9a.8.8 0 0 0 1 .1l3.4-2.5 7.6 7a1.2 1.2 0 0 0 1.4.2l4-1.9a1.2 1.2 0 0 0 .7-1.1V5.3a1.2 1.2 0 0 0-.7-1.1zm-4.2 12.1L11.4 12l5.8-4.3v8.6z"/>`,
     Vercel: `<path fill="${t.monoInvert}" d="M12 3.2L21.6 20H2.4L12 3.2z"/>`,
   };
 
-  // 4 Domain-grouped bento pods (2x2) replacing flat grid
   const pods = [
     { label: "LANGUAGES", bar: t.accentBright, tools: ["Java", "Python", "C++", "JavaScript", "TypeScript"] },
     { label: "FRONTEND & UI", bar: t.accent, tools: ["React", "Tailwind", "HTML5", "CSS3"] },
-    { label: "BACKEND & AI", bar: t.levels[3], tools: ["Firebase", "AI", "Vite"] },
-    { label: "DEVOPS & TOOLS", bar: t.monoInvert, tools: ["Git", "GitHub", "VS Code", "Vercel"] },
+    { label: "BACKEND & AI", bar: t.violetSoft, tools: ["Firebase", "AI", "Vite"] },
+    { label: "DEVOPS & TOOLS", bar: "url(#vertGrad)", tools: ["Git", "GitHub", "VS Code", "Vercel"] },
   ];
 
   const podsMarkup = pods
@@ -911,7 +998,7 @@ function buildStackSvg(mode) {
   <rect x="${px + 2}" y="${py + 3}" width="${pw}" height="${ph}" rx="9" fill="${t.shadowBg}"/>
   <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="9" fill="${t.subCardBg}" stroke="${t.subBorder}"/>
   <rect x="${px}" y="${py + 12}" width="3.5" height="${ph - 24}" rx="1.8" fill="${pod.bar}"/>
-  <text x="${px + 14}" y="${py + 17}" fill="${t.accentBright}" font-size="9.5" font-weight="700" letter-spacing="0.9" font-family="${FONT_MONO}">${esc(pod.label)}</text>
+  <text x="${px + 14}" y="${py + 17}" fill="${pIdx % 2 === 0 ? t.accentBright : t.violetSoft}" font-size="9.5" font-weight="700" letter-spacing="0.9" font-family="${FONT_MONO}">${esc(pod.label)}</text>
   ${toolsMarkup}`;
     })
     .join("");
@@ -935,7 +1022,8 @@ function buildStackSvg(mode) {
     }
     .tbox { animation: borderGlow 4.5s ease-in-out infinite both; }
   </style>
-  <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
+  ${cosmicDefs(t)}
+  ${renderCosmicFrame(t, W, H, { stars: 10 })}
   ${renderHeader(t, "stack", "", "4 domains · 16 tools")}
   <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
   ${podsMarkup}
@@ -1001,7 +1089,7 @@ function buildStatsAndLanguagesSvg(data, mode) {
   <text x="32" y="240" fill="${t.muted}" font-size="9.5" font-weight="700" letter-spacing="0.8" font-family="${FONT_MONO}">PR MERGE RATIO</text>
   <text x="380" y="240" text-anchor="end" fill="${t.accentBright}" font-size="10.5" font-weight="700" font-family="${FONT_MONO}">${mergedPRs} / ${totalPRs} merged · ${mergeRate}%</text>
   <rect x="32" y="249" width="${trackW}" height="8" rx="4" fill="${t.emptySq}"/>
-  <rect x="32" y="249" width="${filledW}" height="8" rx="4" fill="${t.accent}">
+  <rect x="32" y="249" width="${filledW}" height="8" rx="4" fill="url(#accentGrad)">
     <animate attributeName="opacity" values="0.78;1;0.78" dur="3.2s" repeatCount="indefinite"/>
   </rect>
   <rect x="${Math.min(32 + trackW - 4, 32 + filledW - 3)}" y="248" width="4" height="10" rx="1.5" fill="${t.monoInvert}"/>`;
@@ -1107,16 +1195,17 @@ function buildStatsAndLanguagesSvg(data, mode) {
       animation: waffleFlip 6.5s ease-in-out infinite both;
     }
   </style>
-  <rect x="0.5" y="0.5" width="${leftW - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
-  <rect x="20" y="18" width="9" height="9" rx="2" fill="${t.accent}"/>
+  ${cosmicDefs(t)}
+  ${renderCosmicFrame(t, leftW, H, { stars: 7 })}
+  <rect x="20" y="18" width="9" height="9" rx="2.2" fill="url(#accentGrad)"/>
   <text x="36" y="26.5" fill="${t.text}" font-size="13" font-weight="700" font-family="${FONT_MONO}">stats</text>
   <text x="${leftW - 20}" y="26.5" text-anchor="end" fill="${t.accentBright}" font-size="11" font-weight="700" font-family="${FONT_MONO}">${mergedPRs} merged PRs</text>
   <line x1="20" y1="40" x2="${leftW - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
   ${barsSvg}
   ${prStackBar}
 
-  <rect x="${rightX + 0.5}" y="0.5" width="${rightW - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
-  <rect x="${rightX + 20}" y="18" width="9" height="9" rx="2" fill="${t.accent}"/>
+  ${renderCosmicFrame(t, rightW, H, { xOff: rightX, stars: 7 })}
+  <rect x="${rightX + 20}" y="18" width="9" height="9" rx="2.2" fill="url(#accentGrad)"/>
   <text x="${rightX + 36}" y="26.5" fill="${t.text}" font-size="13" font-weight="700" font-family="${FONT_MONO}">languages</text>
   <line x1="${rightX + 20}" y1="40" x2="${rightX + rightW - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
   ${waffleSvg}
@@ -1294,7 +1383,8 @@ function buildStreakSvg(data, mode) {
     }
     .glow { animation: streakGlow 2.2s ease-in-out infinite; }
   </style>
-  <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
+  ${cosmicDefs(t)}
+  ${renderCosmicFrame(t, W, H, { stars: 10 })}
   ${renderHeader(t, "streak", "52-week contribution snake", rangeStr)}
   <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
   <text x="22" y="${gridY0 + 1 * pitch + 7}" fill="${t.muted}" font-size="10" font-family="${FONT_MONO}">Mon</text>
@@ -1304,7 +1394,7 @@ function buildStreakSvg(data, mode) {
   ${squares.join("")}
   ${snakeSvg}
   <rect x="${gridX0}" y="170" width="${barWidth}" height="5" rx="2.5" fill="${t.emptySq}"/>
-  <rect x="${gridX0}" y="170" width="0" height="5" rx="2.5" fill="${t.accent}">
+  <rect x="${gridX0}" y="170" width="0" height="5" rx="2.5" fill="url(#accentGrad)">
     <animate attributeName="width" values="0;${barWidth};${barWidth};0" keyTimes="0;0.88;0.94;1" dur="${durSec}s" repeatCount="indefinite"/>
   </rect>
 
@@ -1428,7 +1518,8 @@ function buildLeetCodeSvg(data, mode) {
       animation: chase 2.4s ease-in-out infinite;
     }
   </style>
-  <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
+  ${cosmicDefs(t)}
+  ${renderCosmicFrame(t, W, H, { stars: 10 })}
   ${renderHeader(t, "leetcode", `@${lc.username}`, `Rank ${lc.rank}`)}
   <line x1="20" y1="40" x2="${W - 20}" y2="40" stroke="${t.border}" stroke-width="1"/>
   ${ringSquares.join("")}
@@ -1446,10 +1537,11 @@ function buildProjectsHeaderSvg(mode) {
   const W = 840;
   const H = 44;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Featured Projects">
-  <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="10" fill="${t.cardBg}" stroke="${t.border}"/>
-  <rect x="18" y="17.5" width="9" height="9" rx="2" fill="${t.accent}"/>
+  ${cosmicDefs(t)}
+  ${renderCosmicFrame(t, W, H, { rx: 10, stars: 6 })}
+  <rect x="18" y="17.5" width="9" height="9" rx="2.2" fill="url(#accentGrad)"/>
   <text x="34" y="26" fill="${t.text}" font-size="13" font-weight="700" font-family="${FONT_MONO}">featured projects</text>
-  <text x="${W - 18}" y="26" text-anchor="end" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">4 open-source builds</text>
+  <text x="${W - 18}" y="26" text-anchor="end" fill="${t.accentBright}" font-size="11.5" font-weight="700" font-family="${FONT_MONO}">4 open-source builds</text>
 </svg>`;
 }
 
@@ -1463,12 +1555,12 @@ function buildProjectCardSvg(p, idx, mode) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(p.name)} — ${esc(p.desc)}">
   <style>
     @keyframes dotPulse {
-      0%, 100% { opacity: 0.3; transform: scale(0.75); }
-      50% { opacity: 1; transform: scale(1.2); }
+      0%, 100% { opacity: 0.35; transform: scale(0.75); }
+      50% { opacity: 1; transform: scale(1.25); }
     }
     @keyframes cardEdge {
       0%, 100% { stroke: ${t.border}; }
-      50% { stroke: ${t.accentBorder}; }
+      50% { stroke: ${t.cyanBorder}; }
     }
     .dot {
       transform-box: fill-box;
@@ -1477,27 +1569,32 @@ function buildProjectCardSvg(p, idx, mode) {
     }
     .cbox { animation: cardEdge 4.8s ease-in-out infinite; }
   </style>
+  ${cosmicDefs(t)}
   <rect x="2.5" y="3.5" width="${W - 4}" height="${H - 5}" rx="11" fill="${t.shadowBg}"/>
-  <rect x="0.5" y="0.5" width="${W - 4}" height="${H - 5}" rx="11" fill="${t.cardBg}" stroke="${t.border}" class="cbox" style="animation-delay:${delay}s"/>
-  <rect x="0.5" y="16" width="3.5" height="${H - 36}" rx="1.8" fill="${t.accent}"/>
-  <rect x="16" y="16" width="10" height="10" rx="2" fill="${t.accent}"/>
+  <rect x="0.5" y="0.5" width="${W - 4}" height="${H - 5}" rx="11" fill="url(#cardSheen)" stroke="${t.border}" class="cbox" style="animation-delay:${delay}s"/>
+  <rect x="20" y="0" width="96" height="1.8" rx="0.9" fill="url(#accentGrad)" opacity="0.85">
+    <animate attributeName="x" values="20;${W - 120};20" dur="8s" begin="${delay}s" repeatCount="indefinite"/>
+  </rect>
+  ${renderTwinkleStars(t, W - 4, H - 5, 0, 5)}
+  <rect x="0.5" y="16" width="3.5" height="${H - 36}" rx="1.8" fill="${idx % 2 === 0 ? "url(#vertGrad)" : t.accentBright}"/>
+  <rect x="16" y="16" width="10" height="10" rx="2.2" fill="${idx % 2 === 0 ? t.accentBright : t.accent}"/>
   <text x="32" y="25" fill="${t.text}" font-size="14" font-weight="700" font-family="${FONT_MONO}">${esc(p.name)}</text>
   <rect x="${32 + p.name.length * 8.6 + 10}" y="13" width="46" height="16" rx="4" fill="${t.pillBg}" stroke="${t.subBorder}"/>
   <text x="${32 + p.name.length * 8.6 + 33}" y="24.5" text-anchor="middle" fill="${t.muted}" font-size="9.5" font-family="${FONT_MONO}">Public</text>
 
-  <rect x="${W - 56}" y="16" width="5.5" height="5.5" rx="1.2" fill="${t.levels[2]}" class="dot" style="animation-delay:${(idx * 0.2).toFixed(2)}s"/>
-  <rect x="${W - 48}" y="16" width="5.5" height="5.5" rx="1.2" fill="${t.accent}" class="dot" style="animation-delay:${(idx * 0.2 + 0.3).toFixed(2)}s"/>
-  <rect x="${W - 34}" y="11" width="20" height="20" rx="5" fill="${t.pillBg}" stroke="${t.subBorder}"/>
+  <circle cx="${W - 53}" cy="19" r="2.8" fill="${t.emerald}" class="dot" style="animation-delay:${(idx * 0.2).toFixed(2)}s"/>
+  <circle cx="${W - 45}" cy="19" r="2.8" fill="${t.accentBright}" class="dot" style="animation-delay:${(idx * 0.2 + 0.35).toFixed(2)}s"/>
+  <rect x="${W - 34}" y="11" width="20" height="20" rx="5" fill="${t.pillBg}" stroke="${t.cyanBorder}"/>
   <path d="M${W - 28} 25 L${W - 20} 17 M${W - 26} 17 H${W - 20} V23" fill="none" stroke="${t.accentBright}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 
   <text x="16" y="51" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">${esc(lines[0] || "")}</text>
   <text x="16" y="68" fill="${t.muted}" font-size="11.5" font-family="${FONT_MONO}">${esc(lines[1] || "")}</text>
 
   <line x1="16" y1="84" x2="${W - 18}" y2="84" stroke="${t.subBorder}" stroke-width="1"/>
-  <circle cx="21" cy="100" r="4" fill="${t.accent}"/>
+  <circle cx="21" cy="100" r="4" fill="${idx % 2 === 0 ? t.accentBright : t.accent}"/>
   <text x="31" y="104" fill="${t.text}" font-size="11" font-weight="600" font-family="${FONT_MONO}">${esc(p.lang)}</text>
   <text x="118" y="104" fill="${t.dim}" font-size="11" font-family="${FONT_MONO}">${esc(p.tags.join(" · "))}</text>
-  <text x="${W - 18}" y="104" text-anchor="end" fill="${t.muted}" font-size="11" font-family="${FONT_MONO}">★ ${p.stars}</text>
+  <text x="${W - 18}" y="104" text-anchor="end" fill="${t.accentBright}" font-size="11" font-weight="700" font-family="${FONT_MONO}">★ ${p.stars}</text>
 </svg>`;
 }
 
@@ -1506,7 +1603,8 @@ function buildSocialBadgeSvg(label, iconPath, mode) {
   const w = Math.max(100, 44 + label.length * 7.8);
   const h = 28;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">
-  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="6" fill="${t.cardBg}" stroke="${t.border}"/>
+  ${cosmicDefs(t)}
+  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="6" fill="url(#cardSheen)" stroke="${t.accentBorder}"/>
   <svg x="10" y="6.5" width="15" height="15" viewBox="0 0 24 24">${iconPath(t)}</svg>
   <text x="32" y="18" fill="${t.text}" font-size="11.5" font-weight="600" font-family="${FONT_MONO}">${esc(label)}</text>
 </svg>`;
@@ -1515,8 +1613,8 @@ function buildSocialBadgeSvg(label, iconPath, mode) {
 function buildFooterSvg(mode) {
   const t = THEMES[mode];
   const W = 840;
-  const H = 72;
-  // Animated 3D-style crimson contribution-square equalizer wave across the bottom
+  const H = 74;
+  // Animated cosmic Violet -> Neon Cyan equalizer wave
   const cols = 38;
   const waveBars = [];
   const startX = 24;
@@ -1524,12 +1622,13 @@ function buildFooterSvg(mode) {
   for (let c = 0; c < cols; c++) {
     const x = startX + c * pitch;
     const delay = (c * 0.08).toFixed(2);
-    const col = c % 3 === 0 ? t.accentBright : c % 2 === 0 ? t.accent : t.levels[3];
+    const ratio = c / (cols - 1);
+    const col = ratio > 0.65 ? t.accentBright : ratio > 0.3 ? (c % 2 === 0 ? t.accentBright : t.accent) : t.violetSoft;
     waveBars.push(
-      `<rect x="${x}" y="16" width="12" height="10" rx="2" fill="${col}" class="wbar" style="animation-delay:${delay}s"/>`
+      `<rect x="${x}" y="17" width="12" height="10" rx="2" fill="${col}" class="wbar" style="animation-delay:${delay}s"/>`
     );
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Closing quote and animated wave">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Closing quote and cosmic wave">
   <style>
     @keyframes wave3D {
       0%, 100% { transform: scaleY(0.45) translateY(3px); opacity: 0.45; }
@@ -1541,9 +1640,10 @@ function buildFooterSvg(mode) {
       animation: wave3D 2.6s ease-in-out infinite;
     }
   </style>
-  <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="12" fill="${t.cardBg}" stroke="${t.border}"/>
+  ${cosmicDefs(t)}
+  ${renderCosmicFrame(t, W, H, { stars: 8 })}
   ${waveBars.join("")}
-  <text x="${W / 2}" y="52" text-anchor="middle" fill="${t.text}" font-size="12" font-style="italic" font-family="${FONT_SANS}">&quot;Discipline is choosing between what you want now and what you want most.&quot;</text>
+  <text x="${W / 2}" y="54" text-anchor="middle" fill="${t.text}" font-size="12" font-style="italic" font-family="${FONT_SANS}">&quot;Discipline is choosing between what you want now and what you want most.&quot;</text>
 </svg>`;
 }
 
@@ -1552,8 +1652,8 @@ async function main() {
   const data = await gatherGitHubData();
 
   const socialIcons = {
-    linkedin: (t) => `<path fill="${t.accent}" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>`,
-    leetcode: (t) => `<path fill="${t.accent}" d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/>`,
+    linkedin: (t) => `<path fill="${t.accentBright}" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>`,
+    leetcode: (t) => `<path fill="${t.accentBright}" d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/>`,
     portfolio: (t) => `<path fill="none" stroke="${t.accent}" stroke-width="2" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-9 10h18M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>`,
     gmail: (t) => `<path fill="${t.accent}" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.2-8 5-8-5V6l8 5 8-5v2.2z"/>`,
   };
