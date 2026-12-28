@@ -473,6 +473,6 @@
     <rect x="453" y="229" width="128" height="22" rx="6" fill="#f1f5f9" stroke="url(#accentGrad)"/>
     <text x="517" y="243.5" text-anchor="middle" fill="#0f172a" font-size="10.2" font-weight="700" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">28 MERGED PRs</text>
     <rect x="589" y="229" width="174" height="22" rx="6" fill="#f1f5f9" stroke="#e2e8f0"/>
-    <text x="676" y="243.5" text-anchor="middle" fill="#475569" font-size="10.2" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">157+ LC · 28D STREAK</text>
+    <text x="676" y="243.5" text-anchor="middle" fill="#475569" font-size="10.2" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">159+ LC · 29D STREAK</text>
   </g>
 </svg>
